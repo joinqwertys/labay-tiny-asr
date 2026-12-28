@@ -2,6 +2,16 @@
 
 **This program listens to a recording and writes down what was said, and who said it.** Give it a voice memo, a video or a recorded meeting, and you get text you can read, search and copy. It can also record a meeting or an online call for you.
 
+The software recognises audio files: m4a (from the iPhone voice recorder), mp3, wav, ogg, flac, and mp4 video files too. It also allows you to record a meeting that’s happening right now: it records both the computer’s audio and the microphone’s audio.
+
+It’s super easy to set up – you just download the ready-made folder where everything’s already set up.  In its basic version, it supports three languages (English, Ukrainian and Russian), weighs in at 157 MB and runs entirely on the CPU. No graphics card is needed. The full version supports a whole host of languages. I’ve also worked on the security to ensure it doesn’t access the internet. 
+
+I decided to write my own solution because Telegram released TinyASR, and it works brilliantly. Plus, there wasn’t a ready-made local solution with all the functionality I needed, which is why I had to use third-party tools like Deepgram or record meetings in Notion.
+
+Specifically, I needed speaker diarization (identifying who is speaking when there are multiple participants) and the ability to provide a list of keywords in advance, ensuring the model recognizes them accurately instead of producing nonsense.
+
+And now, it turns out, you can use a local service. Which is great.
+
 It is free. It works on your own computer, so your recordings are not uploaded anywhere. You do not need an account, a graphics card or any technical knowledge.
 
 ## Start here
