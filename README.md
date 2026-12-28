@@ -9,8 +9,8 @@ It is free. It works on your own computer, so your recordings are not uploaded a
 **[⬇ Download the program for Windows (156 MB)](https://github.com/joinqwertys/labay-tiny-asr/releases/download/v1.0/Labay-Tiny-ASR-1.0-windows-x64.zip)**
 
 1. **Download** the file with the link above. It is a zip archive with one folder inside.
-2. **Unpack it.** Right-click the downloaded file, choose **Extract All**, then click **Extract**.
-3. **Put the folder anywhere you like,** for example on drive `D:` or in Downloads. Two places do not suit: a OneDrive or other cloud folder, because your recordings would be uploaded with it, and `Program Files`, because Windows does not let programs save files there.
+2. **Unpack it.** Right-click the downloaded file, choose **Extract All**, then click **Extract**. Inside you will find the `Labay-Tiny-ASR` folder: that is the program.
+3. **Put this folder anywhere you like,** for example on drive `D:` or in Downloads. Two places do not suit: a OneDrive or other cloud folder, because your recordings would be uploaded with it, and `Program Files`, because Windows does not let programs save files there.
 4. **Open the folder and double-click `start.vbs`.** Windows may show only the name `start`. If Windows asks whether to open it, agree: the warning appears because the program has no paid digital signature.
 5. **Wait a few seconds.** A black window opens, then a page in your browser. Leave the black window open while you work: it is the program itself.
 6. **Drag your recording onto the page,** or click **Record from microphone**. The text appears when it is ready.
