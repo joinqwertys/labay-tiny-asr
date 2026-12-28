@@ -1,0 +1,14 @@
+# personal data: never publish
+/archive/
+/recordings/
+*.log
+
+# large parts, distributed in Releases
+/python/
+/models/
+/diar/
+/dist/
+
+/venv/
+__pycache__/
+target/
