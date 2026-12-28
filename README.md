@@ -1,12 +1,39 @@
 # Labay Tiny ASR 1.0
 
-Turns recordings and calls into text on your own Windows computer and marks who said what. Free and open source, with no cloud, no account and no graphics card.
+**This program listens to a recording and writes down what was said, and who said it.** Give it a voice memo, a video or a recorded meeting, and you get text you can read, search and copy. It can also record a meeting or an online call for you.
 
-Author: [Ihor Baibuzenko](https://www.linkedin.com/in/ihor-baibuzenko-b5956712a/)
+It is free. It works on your own computer, so your recordings are not uploaded anywhere. You do not need an account, a graphics card or any technical knowledge.
+
+## Start here
+
+**[⬇ Download the program for Windows (156 MB)](https://github.com/joinqwertys/labay-tiny-asr/releases/download/v1.0/Labay-Tiny-ASR-1.0-windows-x64.zip)**
+
+1. **Download** the file with the link above. It is a zip archive with one folder inside.
+2. **Unpack it.** Right-click the downloaded file, choose **Extract All**, then click **Extract**.
+3. **Put the folder anywhere you like,** for example on drive `D:` or in Downloads. Two places do not suit: a OneDrive or other cloud folder, because your recordings would be uploaded with it, and `Program Files`, because Windows does not let programs save files there.
+4. **Open the folder and double-click `start.vbs`.** Windows may show only the name `start`. If Windows asks whether to open it, agree: the warning appears because the program has no paid digital signature.
+5. **Wait a few seconds.** A black window opens, then a page in your browser. Leave the black window open while you work: it is the program itself.
+6. **Drag your recording onto the page,** or click **Record from microphone**. The text appears when it is ready.
+
+That is all. There is nothing to install. Next time, just double-click `start.vbs` again.
+
+- **To close the program,** click **Shut down** on the page or close the black window.
+- **To remove it,** delete the folder. Your recordings and texts are inside it, so copy what you need first.
+- **You need** Windows 10 or 11 (64-bit) and Chrome or Edge.
+- **Languages:** English, Russian and Ukrainian are included. For the others, download [the language pack (1.4 GB)](https://github.com/joinqwertys/labay-tiny-asr/releases/download/v1.0/Labay-Tiny-ASR-1.0-more-languages.zip) and extract it into the program folder. Together they cover 75 languages.
+- **Before recording people,** ask for their permission. See [Your responsibility](#your-responsibility).
+
+Need more detail? Click **Help** on the page.
 
 ![A finished transcript with named speakers](docs/transcript.jpg)
 
-**Contents:** [Why I made it](#why-i-made-it) · [Download and run](#download-and-run) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Models](#models) · [Network lock](#network-lock) · [Your responsibility](#your-responsibility) · [Speed and accuracy](#speed-and-accuracy) · [Working on the code](#working-on-the-code) · [Licence](#licence)
+Author: [Ihor Baibuzenko](https://www.linkedin.com/in/ihor-baibuzenko-b5956712a/)
+
+---
+
+# Details
+
+**Contents:** [Why I made it](#why-i-made-it) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Models](#models) · [Network lock](#network-lock) · [Your responsibility](#your-responsibility) · [Speed and accuracy](#speed-and-accuracy) · [Working on the code](#working-on-the-code) · [Licence](#licence)
 
 ## Why I made it
 
@@ -25,18 +52,6 @@ A model alone is not a tool you can use every day, so I added what I was missing
 
 This is an unofficial project. It is not made or endorsed by Telegram or the TinyASR author.
 
-## Download and run
-
-1. Download `Labay-Tiny-ASR-1.0-windows-x64.zip` from [Releases](../../releases). It includes English, Russian and Ukrainian.
-2. Right-click the zip, open Properties, tick **Unblock** if it is there, and extract the whole folder.
-3. Open `start.vbs`. A terminal window with the status opens, then the page in your browser.
-
-Nothing is installed: Python and the models are inside the folder. You need 64-bit Windows 10 or 11 and Chrome or Edge. The program is not code-signed, so Windows may show a warning.
-
-For the other languages, download `Labay-Tiny-ASR-1.0-more-languages.zip` as well and extract it into the program folder. Together they cover 75 languages.
-
-To stop the program, press Ctrl+C twice in the terminal window, or click “Shut down” on the page. It also stops by itself after 30 minutes of doing nothing.
-
 ## What it does
 
 - Reads m4a (iPhone Voice Memos), mp3, wav, ogg, flac, mp4 and most other audio and video formats.
@@ -47,6 +62,7 @@ To stop the program, press Ctrl+C twice in the terminal window, or click “Shut
 - Keeps an archive with audio, titles, comments and search.
 - Exports plain text and .srt subtitles.
 - Finishes an interrupted recording at the next start.
+- Stops by itself after 30 minutes of doing nothing. Pressing Ctrl+C twice in the terminal window also stops it.
 - Has an English, Ukrainian and Russian interface.
 
 It does not write summaries, translate, recognise a person by voice in a new recording, or show text live while you speak.
