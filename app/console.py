@@ -5,7 +5,7 @@ from ctypes import wintypes
 LANGS = ('en', 'uk', 'ru')
 AGAIN = 5  # секунд на второе нажатие
 S = {
- 'title': ('Labay Tiny ASR 1.0: audio transcription', 'Labay Tiny ASR 1.0: розшифрування аудіо', 'Labay Tiny ASR 1.0: расшифровка аудио'),
+ 'title': ('Labay Tiny ASR 1.1: audio transcription', 'Labay Tiny ASR 1.1: розшифрування аудіо', 'Labay Tiny ASR 1.1: расшифровка аудио'),
  'page': ('Page:    {}', 'Сторінка:  {}', 'Страница:   {}'),
  'local': ('Everything stays on this computer. The network is blocked.', 'Усе лишається на цьому комп’ютері. Мережу заборонено.', 'Всё остаётся на этом компьютере. Сеть запрещена.'),
  'how': ('To stop: press Ctrl+C twice. Closing this window also stops the program.', 'Зупинити: двічі натисніть Ctrl+C. Якщо закрити це вікно, програма теж зупиниться.', 'Остановить: дважды нажмите Ctrl+C. Если закрыть это окно, программа тоже остановится.'),

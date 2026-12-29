@@ -1,4 +1,4 @@
-// Обработка готового текста: фильтр мата и автозамена. Слово - [начало, конец, текст, слитно].
+// Обработка готового текста: фильтр мата и автозамена. Слово - [начало, конец, текст, слитно, номер в исходной реплике].
 const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const PRE='(?:за|вы|до|у|на|по|подъ?|отъ?|объ|съ|разъ|изъ|въ|долбо|недо|про|пере|при|не)?';
 const BAD=[
@@ -19,8 +19,8 @@ function applyRules(words,rules){const out=[],p=words.map(w=>parts(w[2])),n=p.ma
   const r=rules.find(({f})=>f.every((x,k)=>n[i+k]===x&&(k==f.length-1||!/[.?!…]/.test(p[i+k][2]))));
   if(!r){out.push(words[i++]);continue}
   const j=i+r.f.length-1,end=p[j][2];
-  if(r.to){let t=r.to;if(/^\p{Lu}/u.test(p[i][1]))t=t[0].toUpperCase()+t.slice(1);out.push([words[i][0],words[j][1],p[i][0]+t+end,words[i][3]])}
-  else if(end&&out.length&&/[\p{L}\p{N}]$/u.test(out.at(-1)[2])){const l=out.pop();out.push([l[0],l[1],l[2]+end,l[3]])}
+  if(r.to){let t=r.to;if(/^\p{Lu}/u.test(p[i][1]))t=t[0].toUpperCase()+t.slice(1);out.push([words[i][0],words[j][1],p[i][0]+t+end,words[i][3],words[i][4]])}
+  else if(end&&out.length&&/[\p{L}\p{N}]$/u.test(out.at(-1)[2])){const l=out.pop();out.push([l[0],l[1],l[2]+end,l[3],l[4]])}
   i=j+1}
  return out}
 const joinWords=ws=>ws.map((w,i)=>(i&&!w[3]?' ':'')+w[2]).join('');

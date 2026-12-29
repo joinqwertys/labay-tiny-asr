@@ -1,10 +1,10 @@
-# Labay Tiny ASR 1.0
+# Labay Tiny ASR 1.1
 
 **This program listens to a recording and writes down what was said, and who said it.** Give it a voice memo, a video or a recorded meeting, and you get text you can read, search and copy. It can also record a meeting or an online call for you.
 
 The software recognises audio files: m4a (from the iPhone voice recorder), mp3, wav, ogg, flac, and mp4 video files too. It also allows you to record a meeting that’s happening right now: it records both the computer’s audio and the microphone’s audio.
 
-It’s super easy to set up – you just download the ready-made folder where everything’s already set up.  In its basic version, it supports three languages (English, Ukrainian and Russian), weighs in at 157 MB and runs entirely on the CPU. No graphics card is needed. The full version supports a whole host of languages. I’ve also worked on the security to ensure it doesn’t access the internet. 
+It’s super easy to set up – you just download the ready-made folder where everything’s already set up.  In its basic version, it supports three languages (English, Ukrainian and Russian), weighs in at 232 MB and runs entirely on the CPU. No graphics card is needed. The full version supports a whole host of languages. I’ve also worked on the security to ensure it doesn’t access the internet. 
 
 I decided to write my own solution because Telegram released TinyASR, and it works brilliantly. Plus, there wasn’t a ready-made local solution with all the functionality I needed, which is why I had to use third-party tools like Deepgram or record meetings in Notion.
 
@@ -16,7 +16,7 @@ It is free. It works on your own computer, so your recordings are not uploaded a
 
 ## Start here
 
-**[⬇ Download the program for Windows (156 MB)](https://github.com/joinqwertys/labay-tiny-asr/releases/download/v1.0/Labay-Tiny-ASR-1.0-windows-x64.zip)**
+**[⬇ Download the program for Windows (232 MB)](https://github.com/joinqwertys/labay-tiny-asr/releases/download/v1.1/Labay-Tiny-ASR-1.1-windows-x64.zip)**
 
 1. **Download** the file with the link above. It is a zip archive with one folder inside.
 2. **Unpack it.** Right-click the downloaded file, choose **Extract All**, then click **Extract**. Inside you will find the `Labay-Tiny-ASR` folder: that is the program.
@@ -66,10 +66,13 @@ This is an unofficial project. It is not made or endorsed by Telegram or the Tin
 
 - Reads m4a (iPhone Voice Memos), mp3, wav, ogg, flac, mp4 and most other audio and video formats.
 - Records the microphone, or the microphone and computer sound together for calls.
-- Separates speakers. You type a name once and it appears everywhere.
+- Separates speakers. You type a name once and it appears everywhere. A line can be moved to another person or cut in two.
+- Handles recordings with two languages.
+- Marks places where people spoke at the same time.
 - Plays the sound from any word you click.
 - Uses your key terms, replaces repeated mistakes and can mask profanity.
 - Keeps an archive with audio, titles, comments and search.
+- Drafts meeting minutes: finds likely agreements and questions by key phrases (English, Ukrainian, Russian) for you to check, edit and copy. Stored with the recording.
 - Exports plain text and .srt subtitles.
 - Finishes an interrupted recording at the next start.
 - Stops by itself after 30 minutes of doing nothing. Pressing Ctrl+C twice in the terminal window also stops it.
@@ -83,10 +86,10 @@ It does not write summaries, translate, recognise a person by voice in a new rec
 
 The program is a small web server on your computer and a page in your browser. The page talks only to that server at `127.0.0.1`.
 
-1. **Sound.** PyAV (FFmpeg) converts the file to 16 kHz mono. For a call, the browser records the microphone while the server records what Windows is playing. The two are levelled and mixed into one track.
-2. **Language.** If you did not choose the language, tinylid listens to the beginning and picks one.
+1. **Sound.** PyAV (FFmpeg) converts the file to 16 kHz mono. For a call, the browser records the microphone while the server records what Windows is playing. The two are levelled and recognised separately, so talking at the same time does not mix the words. They are mixed only for the archive copy.
+2. **Language.** You choose one or two languages, or tick automatic detection and tinylid picks one from the beginning. With two, the text is recognised in both and tinylid decides phrase by phrase.
 3. **Words.** Silero VAD finds the speech, and TinyASR turns it into text with punctuation and a time for every word. Your key terms are passed to the model as hints.
-4. **Voices.** At the same time, pyannote finds where the speaker changes, and ERes2Net compares the voices and groups similar ones.
+4. **Voices.** pyannote finds where the speaker changes, and ERes2Net compares the voices and groups similar ones.
 5. **Putting it together.** Each word goes to the voice that was speaking at that moment. tinypar splits long text into paragraphs.
 6. **Archive.** The text goes into a SQLite database and the audio is saved as compressed Opus, both in the program folder.
 
@@ -104,8 +107,9 @@ All of them run on the processor and are included in the download.
 | [Silero VAD](https://github.com/snakers4/silero-vad) | Finds speech, skips silence and noise | 2 MB |
 | [pyannote segmentation 3.0](https://huggingface.co/pyannote/segmentation-3.0) | Finds where one speaker stops and another starts | 6 MB |
 | [ERes2Net, 3D-Speaker](https://github.com/modelscope/3D-Speaker) | Works out which parts belong to the same voice | 40 MB |
+| [VoxLock](https://github.com/arbazsiddiqui/voxlock), optional | Isolates one voice where people talk at once | 79 MB |
 
-TinyASR runs through `tinyasr.dll`, built from the source in `src`. The two voice models run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
+TinyASR runs through `tinyasr.dll`, built from the source in `src`. The voice models run through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx).
 
 ## Network lock
 
@@ -151,8 +155,8 @@ The program is provided “as is”, without warranty. To the fullest extent per
 
 - On a Ryzen 7 9700X, an 11-minute recording with speaker separation took about 46 seconds. Slower computers take longer.
 - On 14 short Russian test clips, about 9% of words had errors. This is a small check, not a benchmark. The [TinyASR benchmark](https://dkaraush.github.io/tinyasr/benchmark.html) has proper numbers.
-- Overlapping speech and distant microphones give more errors.
-- Each recording uses one language. Phrases in another language come out badly.
+- Overlapping speech and distant microphones give more errors. On calls, your side and the other side are recognised separately, which avoids most of this. For a single microphone there is an experimental option based on VoxLock, off by default. In a small check it helped with English and changed almost nothing in Russian.
+- A recording can have one or two languages. Phrases in any other language come out badly.
 - Windows on ARM has not been tested.
 
 ## Working on the code

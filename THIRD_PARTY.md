@@ -9,6 +9,7 @@ The program's own code is under Apache-2.0, see `LICENSE`. The release zip also 
 | Silero VAD | `models/silero_vad.onnx` | MIT | https://github.com/snakers4/silero-vad |
 | pyannote segmentation 3.0 | `diar/seg` | MIT | https://huggingface.co/pyannote/segmentation-3.0 |
 | ERes2Net (3D-Speaker) | `diar/eres2net.onnx` | Apache-2.0 | https://github.com/modelscope/3D-Speaker |
+| VoxLock | `diar/voxlock`, licence and notice inside | Apache-2.0 | https://github.com/arbazsiddiqui/voxlock |
 | sherpa-onnx | `python/Lib/site-packages/sherpa_onnx` | Apache-2.0 | https://github.com/k2-fsa/sherpa-onnx |
 | ONNX Runtime | inside sherpa-onnx | MIT | https://github.com/microsoft/onnxruntime |
 | PyAV | `python/Lib/site-packages/av` | BSD-3-Clause | https://github.com/PyAV-Org/PyAV |

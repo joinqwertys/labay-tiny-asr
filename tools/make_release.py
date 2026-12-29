@@ -2,7 +2,7 @@
 import pathlib, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NAME, VER, MAIN = 'Labay-Tiny-ASR', '1.0', 'en-ru-uk.tzf'
+NAME, VER, MAIN = 'Labay-Tiny-ASR', '1.1', 'en-ru-uk.tzf'
 FILES = ['LICENSE', 'NOTICE', 'README.md', 'THIRD_PARTY.md', 'DISCLAIMER.md', 'start.vbs', 'block-internet.cmd']
 DIRS = ['app', 'diar', 'docs', 'models', 'python', 'src', 'tools']
 SKIP_DIRS = {'__pycache__', 'target', 'Scripts'}  # caches and script launchers hold paths of this computer

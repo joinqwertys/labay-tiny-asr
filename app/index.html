@@ -21,7 +21,7 @@ svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input:not([type=checkbox],[type=file]),textarea{min-height:40px;min-width:0;width:100%;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:7px 11px}textarea{resize:vertical;display:block}::placeholder{color:var(--dim);opacity:1}
 input[type=checkbox]{width:18px;height:18px;margin:0}.ck{display:inline-flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
-.opts{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}.opts label{display:grid;gap:5px;font-size:14px;color:var(--dim);flex:1 1 240px}.opts select{color:var(--fg);font-size:16px;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}.opts>div{flex:1 1 240px}.opts label:not(.ck){display:grid;gap:5px;font-size:14px;color:var(--dim)}#l2b{margin-top:10px}.opts .ck{margin-top:4px}.opts select{color:var(--fg);font-size:16px;width:100%}
 summary{cursor:pointer;border-radius:6px}
 #set{border-block:1px solid var(--line);margin:0 0 22px}#set>summary{padding:13px 0;display:flex;align-items:center;gap:10px;list-style:none}#set>summary::-webkit-details-marker{display:none}
 #set>summary svg{transition:transform .18s}#set[open]>summary svg{transform:rotate(90deg)}#sum{margin-left:auto;text-align:right}
@@ -51,7 +51,11 @@ body:not([data-v=new]) .only-new,body:not([data-v=arch]) .only-arch,body:not([da
 #bar{position:sticky;top:0;background:var(--bg);padding:14px 0;border-bottom:1px solid var(--line);z-index:1}#bar audio{width:100%;height:40px;display:block;margin-bottom:10px}
 #find{margin-top:8px}#find input{flex:0 1 280px}#flags{column-gap:22px;padding-top:12px}#cnt{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
 #who{padding:18px 0}#wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px;margin:10px 0 8px}.nm{display:grid;grid-template-columns:12px 1fr 40px;gap:8px;align-items:center}.nm::before{content:"";height:12px;border-radius:50%;background:var(--c)}
-.turn{display:grid;grid-template-columns:64px minmax(0,70ch);gap:2px 12px;margin:0 0 16px}
+#prot{padding:18px 0;margin-bottom:18px;border-block:1px solid var(--line)}#prot .note{margin:3px 0 12px;max-width:70ch}#pt{field-sizing:content;max-height:60vh;margin-bottom:10px}
+.side{grid-column:3;grid-row:1;display:flex;gap:4px;align-self:start}.chg{position:relative;display:grid;place-items:center;width:32px;height:28px;border-radius:8px;color:var(--dim)}.chg:hover{color:var(--acc)}.chg:focus-within{outline:2px solid var(--acc)}.chg select{position:absolute;inset:0;width:100%;min-height:0;height:100%;padding:0;opacity:0}#cut{position:absolute;z-index:2;max-width:min(340px,calc(100vw - 24px));max-height:300px;overflow:auto;padding:10px;background:var(--card);border:1px solid var(--edge);border-radius:10px;box-shadow:0 6px 24px #0006}#cut p{color:var(--dim);font-size:14px;margin-bottom:6px}#cut button{min-height:34px;padding:4px 11px}#undo{margin-left:auto}
+.over{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;color:var(--dim);font-size:14px}.over button{min-height:0;padding:0 4px;border:0;background:none;color:var(--acc);font-variant-numeric:tabular-nums}
+.plus{min-height:0;width:32px;height:28px;padding:0;color:var(--dim)}.plus:hover{color:var(--acc)}
+.turn{display:grid;grid-template-columns:64px minmax(0,70ch) 68px;gap:2px 12px;margin:0 0 16px}
 .t{grid-row:1;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;min-height:0;border:0;background:none;padding:2px 0;justify-content:start;align-self:start}.t:hover{color:var(--acc)}
 .who{grid-column:2;justify-self:start;font-weight:600;min-height:0;border:0;border-radius:4px;background:none;padding:0;color:var(--c);text-underline-offset:4px}.who:hover{text-decoration:underline}
 .txt{grid-column:2;overflow-wrap:anywhere}.txt span{cursor:pointer;border-radius:3px}.txt span:hover,.now{background:color-mix(in srgb,var(--acc) 24%,transparent)}
@@ -62,16 +66,20 @@ dialog::backdrop{background:#0009}dialog form{position:sticky;top:0;display:flex
 @media(max-width:700px){.hw{grid-template-columns:minmax(0,1fr);gap:18px}#hb nav{position:static;display:flex;flex-wrap:wrap}}
 #hb a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
 #hb h3{font-size:20px;margin:0}#hb h4{font-size:16px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--line)}#hb h3+h4{margin-top:14px;padding-top:0;border:0}#hb ul{max-width:68ch;margin:8px 0 0;padding-left:20px}#hb li{margin:6px 0}#hb .tb{overflow-x:auto;margin-top:12px}#hb table{border-collapse:collapse;width:100%;font-size:15px}#hb th,#hb td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}#hb th{color:var(--dim);font-size:14px;font-weight:600}#hb td:first-child{width:27%}#hb td:last-child{width:23%;padding-right:0}#hb code{font-family:Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-@media(max-width:800px){header{flex-wrap:wrap}}@media(max-width:700px){#bar{position:static}#find input{flex:1 1 120px}.two{grid-template-columns:1fr;gap:26px}.two::before{display:none}.ed+.ed{border-top:1px solid var(--line);padding-top:20px}.turn{grid-template-columns:48px minmax(0,1fr)}dialog{padding:0 18px 22px}#sum{display:none}}
+@media(max-width:800px){header{flex-wrap:wrap}}@media(max-width:700px){#bar{position:static}#find input{flex:1 1 120px}.two{grid-template-columns:1fr;gap:26px}.two::before{display:none}.ed+.ed{border-top:1px solid var(--line);padding-top:20px}.turn{grid-template-columns:48px minmax(0,1fr) 32px}dialog{padding:0 18px 22px}#sum{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body spellcheck="false"><svg hidden><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-to" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></svg>
+</style></head><body spellcheck="false"><svg hidden><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol><symbol id="i-who" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-to" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></svg>
 <main>
 <header><h1 data-t="app"></h1><nav class="row" data-al="sections"><a class="tab" id="vn" href="#" data-t="tab_new"></a><a class="tab" id="va" href="#archive" data-t="archive"></a></nav><div class="row"><fieldset id="ui" data-al="ui"><button value="en" title="English" lang="en">EN</button><button value="uk" title="Українська" lang="uk">UA</button><button value="ru" title="Русский" lang="ru">RU</button></fieldset><button id="help" data-t="help"></button><button class="quiet" id="quit" data-ti="quit_t" data-t="quit"></button></div></header>
 <p class="err" id="risk" role="alert" hidden></p>
 <div class="opts only-new">
-<label><span data-t="lang"></span><select id="lang"><option value="auto" data-t="auto"></option></select></label>
-<label><span data-t="spk"></span><select id="spk"><option value="0" data-t="auto"></option><option value="1" data-t="one"></option></select></label>
+<div><label><span data-t="lang"></span><select id="lang"><option value="" data-t="choose" disabled selected hidden></option></select></label>
+<label id="l2b"><span data-t="lang2"></span><select id="lang2"><option value="" data-t="lang2_no"></option></select></label>
+<label class="ck"><input type="checkbox" id="la"><span data-t="auto"></span></label><p class="note" id="lan" data-t="lang_n" hidden></p></div>
+<div><label><span data-t="spk"></span><select id="spk"><option value="" data-t="choose" disabled selected hidden></option><option value="1" data-t="one"></option></select></label>
+<label class="ck"><input type="checkbox" id="sa"><span data-t="auto"></span></label><p class="note" id="san" data-t="spk_n" hidden></p></div>
 </div>
+<div class="only-new" id="vxb" style="margin-bottom:1rem" hidden><label class="ck"><input type="checkbox" id="vx"><span data-t="vox"></span></label><p class="note" data-t="vox_n"></p></div>
 <details id="set"><summary><svg><use href="#i-right"/></svg><h2 data-t="dict"></h2><span class="note" id="sum"></span></summary><div class="two">
 <section class="ed" aria-labelledby="th"><h3 id="th" data-t="terms"></h3><p class="note" data-t="terms_n"></p>
 <form class="add" id="tf"><input id="ti" data-ph="term_ph" aria-labelledby="th" autocomplete="off"><button class="icon" data-al="term_add" data-ti="term_add"><svg><use href="#i-plus"/></svg></button></form>
@@ -90,10 +98,10 @@ dialog::backdrop{background:#0009}dialog form{position:sticky;top:0;display:flex
 <section id="res" class="only-rec" hidden><div class="ttl"><input id="title" data-al="title" maxlength="300"><button class="quiet" id="del" data-t="del"></button></div><p id="meta"></p>
 <label class="cm"><span class="note" data-t="comment"></span><textarea id="comment" data-gramm="false" rows="2" data-ph="comment_ph"></textarea></label><p class="note" id="sv" role="status"></p><div id="bar"><audio id="au" controls></audio><div class="row">
 <button class="pri" id="copy" data-t="copy"></button><button id="txt" data-t="txt"></button><button id="srt" data-t="srt"></button></div>
-<div class="row" id="find"><input type="search" id="q" data-ph="q" data-al="q"><button class="icon" id="prev" data-al="prev"><svg><use href="#i-up"/></svg></button><button class="icon" id="next" data-al="next"><svg><use href="#i-down"/></svg></button><span id="cnt" role="status"></span></div></div>
+<div class="row" id="find"><input type="search" id="q" data-ph="q" data-al="q"><button class="icon" id="prev" data-al="prev"><svg><use href="#i-up"/></svg></button><button class="icon" id="next" data-al="next"><svg><use href="#i-down"/></svg></button><span id="cnt" role="status"></span><button id="undo" data-t="undo" data-ti="undo_t" hidden></button></div></div>
 <div class="row" id="flags"><label class="ck"><input type="checkbox" id="tc" checked><span data-t="tc"></span></label><label class="ck"><input type="checkbox" id="mat"><span data-t="mat"></span></label></div>
-<section id="who"><h3 data-t="who"></h3><div id="wl"></div><p class="note" data-t="who_n"></p></section><div id="out"></div></section>
-</main><dialog id="hd" aria-labelledby="hh"><form method="dialog"><h2 id="hh" data-t="help"></h2><button data-t="close"></button></form><div id="hb"></div></dialog><script src="/text.js"></script><script src="/i18n.js"></script><script>
+<section id="who"><h3 data-t="who"></h3><div id="wl"></div><p class="note" data-t="who_n"></p></section><section id="prot"><h3 data-t="prot"></h3><p class="note" id="pn"></p><textarea id="pt" data-gramm="false" rows="12" data-al="prot" hidden></textarea><div class="row"><button id="pm" data-t="p_make"></button><button id="pc" data-t="p_copy" hidden></button><button id="pp" data-t="p_play" hidden></button></div></section><div id="out"></div><div id="cut" role="group" data-al="cut" hidden></div></section>
+</main><dialog id="hd" aria-labelledby="hh"><form method="dialog"><h2 id="hh" data-t="help"></h2><button data-t="close"></button></form><div id="hb"></div></dialog><script src="/text.js"></script><script src="/minutes.js"></script><script src="/i18n.js"></script><script>
 const $=i=>document.getElementById(i),dn=new Intl.DisplayNames(ui,{type:'language'});
 let job,view=[],hits=[],hi=-1,names=[],busy=false,spans=[];
 const lname=c=>{if(c.startsWith('ku-'))return dn.of('ku')+' ('+c.slice(3)+')';try{return dn.of(c)||c}catch{return c}};
@@ -101,14 +109,23 @@ const hue=[210,15,140,280,45,330,180,95];
 const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 for(let i=2;i<=8;i++)$('spk').add(new Option(i,i));
 fetch('/api/langs').then(r=>r.json()).then(l=>{const top=['ru','en','uk','et'];
- for(const c of [...top.filter(x=>l.includes(x)),...l.filter(x=>!top.includes(x)).sort((a,b)=>lname(a).localeCompare(lname(b),ui))])$('lang').add(new Option(lname(c),c));});
+ for(const c of [...top.filter(x=>l.includes(x)),...l.filter(x=>!top.includes(x)).sort((a,b)=>lname(a).localeCompare(lname(b),ui))])for(const i of ['lang','lang2'])$(i).add(new Option(lname(c),c));
+ // язык обычно один и тот же, его помним; число людей и автоопределение каждый раз выбирают заново
+ for(const i of ['lang','lang2']){if(localStorage[i]&&l.includes(localStorage[i]))$(i).value=localStorage[i];$(i).onchange=()=>{localStorage[i]=$(i).value;need()}}});
+for(const [c,n,...s] of [['la','lan','lang','lang2'],['sa','san','spk']])$(c).onchange=()=>{$(n).hidden=!$(c).checked;s.forEach(x=>$(x).disabled=$(c).checked);need()};
+$('spk').onchange=()=>need();
+// без выбранных языка и числа людей не начинаем; say - показать, чего не хватает
+function need(say){const l=!$('la').checked&&!$('lang').value,s=!$('sa').checked&&!$('spk').value;
+ if(say&&(l||s)){fail(T(l&&s?'need_ls':l?'need_l':'need_s'));$(l?'lang':'spk').focus()}else if(!busy&&needed&&!l&&!s)$('status').hidden=true;
+ return needed=l||s}
+let needed=false;
 function lock(b){busy=b;$('drop').classList.toggle('off',b);$('file').disabled=$('rec').disabled=$('ui').disabled=b}
 function fail(m){lock(false);$('status').hidden=false;$('prog').hidden=true;$('stage').className='err';$('stage').textContent=m}
 function say(m,p){$('status').hidden=false;$('stage').className='';$('stage').textContent=m;$('prog').hidden=false;p==null?$('prog').removeAttribute('value'):$('prog').value=p}
-function opts(){const d=new FormData();d.append('lang',$('lang').value);d.append('speakers',$('spk').value);d.append('terms',terms.join('\n'));return d}
+function opts(){const d=new FormData();const a=$('lang').value,b=$('lang2').value;d.append('lang',$('la').checked||!a?'auto':b&&b!=a?a+','+b:a);d.append('speakers',$('sa').checked?0:$('spk').value||0);d.append('terms',terms.join('\n'));d.append('vox',!$('vxb').hidden&&$('vx').checked);return d}
 async function send(f){
- if(!f||busy)return;takeTerm();
- lock(true);if(view_()!='new')location.hash='';say(T('up',f.name));
+ if(!f||busy)return;if(view_()!='new')location.hash='';if(need(true))return;takeTerm();
+ lock(true);say(T('up',f.name));
  const d=opts();d.append('file',f);
  try{const r=await fetch('/api/jobs',{method:'POST',body:d}),j=await r.json();if(!r.ok)throw Error(T(j.detail));await watch(j.id)}
  catch(e){fail(e instanceof TypeError?T('off'):e.message)}
@@ -128,7 +145,7 @@ async function watch(id){sessionStorage.job=id;
 const api=async(u,o)=>{const r=await fetch(u,o),j=await r.json();if(!r.ok)throw Error(T(j.detail));return j};
 let mr=null;
 $('rec').onclick=async()=>{
- if(busy)return;takeTerm();lock(true);$('status').hidden=true;const sys=$('sys').checked;let st;
+ if(busy||need(true))return;takeTerm();lock(true);$('status').hidden=true;const sys=$('sys').checked;let st;
  try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:sys,noiseSuppression:false,autoGainControl:true}})}
  catch(e){return fail(e.name=='NotAllowedError'?T('m_deny'):e.name=='NotFoundError'?T('m_none'):T('m_err',e.message))}
  let r;try{r=await api(`/api/rec?ui=${ui}&system=${sys}`,{method:'POST'})}catch(e){st.getTracks().forEach(t=>t.stop());return fail(e instanceof TypeError?T('off'):T('r_err',e.message))}
@@ -151,26 +168,30 @@ $('rec').onclick=async()=>{
 $('stop').onclick=()=>mr?.state=='recording'&&mr.stop();
 addEventListener('beforeunload',e=>{if(mr)e.preventDefault()});
 $('sys').checked=localStorage.sys=='1';$('sys').onchange=()=>localStorage.sys=$('sys').checked?'1':'';
+$('vx').checked=localStorage.vox=='1';$('vx').onchange=()=>localStorage.vox=$('vx').checked?'1':'';api('/api/vox').then(v=>$('vxb').hidden=!v).catch(()=>{});
 const nm=k=>names[k]?.trim()||T('speaker',k+1);
 const col=k=>`light-dark(hsl(${hue[k%8]} 75% 32%),hsl(${hue[k%8]} 75% 72%))`;
-function people(){$('who').hidden=job.speakers<2;$('wl').replaceChildren(...Array.from({length:job.speakers},(_,k)=>{
+const used=()=>[...new Set(job.turns.map(t=>t.speaker))].sort((a,b)=>a-b);
+function people(){$('who').hidden=job.speakers<2;$('wl').replaceChildren(...used().map(k=>{
  const d=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');d.className='nm';d.style.setProperty('--c',col(k));
  i.id='nm'+k;i.placeholder=T('speaker',k+1);i.value=names[k];i.setAttribute('aria-label',T('name_of',k+1));
- i.oninput=()=>{names[k]=i.value;edit({names});document.querySelectorAll(`.who[data-k="${k}"]`).forEach(w=>w.textContent=nm(k))};
+ i.oninput=()=>{names[k]=i.value;edit({names});document.querySelectorAll(`.who[data-k="${k}"]`).forEach(w=>w.textContent=nm(k));document.querySelectorAll(`.chg option[value="${k}"]`).forEach(w=>w.textContent=nm(k))};
  i.onchange=draw;b.className='icon';b.append(ic('play'));b.title=T('hear');b.setAttribute('aria-label',T('hear_n',k+1));
  b.onclick=()=>seek(job.turns.filter(t=>t.speaker==k).reduce((a,t)=>t.end-t.start>a.end-a.start?t:a).start);d.append(i,b);return d}))}
-function process(){const r=parseRules(localStorage.rules||'');view=job.turns.map(t=>{let w=applyRules(t.words,r);if($('mat').checked)w=w.map(x=>[x[0],x[1],mask(x[2]),x[3]]);return {...t,words:w,text:joinWords(w)}}).filter(t=>t.words.length)}
-function show(j){flush();job=j;names=[...j.names];people();$('q').value='';$('res').hidden=false;$('title').value=j.title;$('comment').value=j.comment;$('sv').textContent='';fit();
+function process(){const r=parseRules(localStorage.rules||'');view=job.turns.map((t,i)=>{let w=applyRules(t.words.map((x,n)=>[x[0],x[1],x[2],x[3],n]),r);if($('mat').checked)w=w.map(x=>[x[0],x[1],mask(x[2]),x[3],x[4]]);return {...t,i,words:w,text:joinWords(w)}}).filter(t=>t.words.length)}
+function show(j){flush();job=j;undo=[];undoing();names=[...j.names];people();$('q').value='';$('res').hidden=false;$('title').value=j.title;$('comment').value=j.comment;$('sv').textContent='';fit();prot(j.protocol||'');$('pn').textContent=T(langs(j).some(l=>MIN[l.split('-')[0]])?'prot_n':'p_lang');
  $('au').hidden=!j.audio;if(j.audio)$('au').src=`/api/archive/${j.id}/audio`;else $('au').removeAttribute('src');
- $('meta').textContent=[when(j.created),fmt(j.duration),lname(j.lang)+(j.lang_p?T('detected'):''),j.speakers>1?T('voices',j.speakers):'',T('file',j.source)].filter(Boolean).join(' · ')+(j.warn?'. '+j.warn.split(' ').map(x=>T(x)).join(' '):'');
+ meta();
  draw()}
+const langs=j=>j.lang.split(',');
+function meta(){const j=job,v=used().length;$('meta').textContent=[when(j.created),fmt(j.duration),langs(j).map(lname).join(' + ')+(j.lang_p?T('detected'):''),v>1?T('voices',v):'',T('file',j.source)].filter(Boolean).join(' · ')+(j.warn?'. '+j.warn.split(' ').map(x=>T(x)).join(' '):'')}
 const when=t=>new Date(t*1000).toLocaleString(ui=='en'?'en-GB':ui,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fit=()=>{const c=$('comment');c.style.height='auto';c.style.height=c.scrollHeight+2+'px'};
 // правки названия, комментария и имён сохраняются сами через полсекунды
 let pend=null,pt;
 function edit(x){Object.assign(job,x);pend={...pend,...x,id:job.id};$('sv').className='note';$('sv').textContent=T('saving');clearTimeout(pt);pt=setTimeout(flush,500)}
 async function flush(){clearTimeout(pt);if(!pend)return;const {id,...b}=pend;pend=null;
- try{await api('/api/archive/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:null,comment:null,names:null,...b}),keepalive:true});if(job?.id==id&&!pend)$('sv').textContent=T('saved')}
+ try{await api('/api/archive/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:null,comment:null,names:null,protocol:null,...b}),keepalive:true});if(job?.id==id&&!pend)$('sv').textContent=T('saved')}
  catch(e){if(job?.id==id){pend={id,...b,...pend};$('sv').className='err';$('sv').textContent=T('e_save',e instanceof TypeError?T('off'):e.message)}}}
 addEventListener('pagehide',flush);
 $('title').oninput=()=>edit({title:$('title').value});$('title').onchange=()=>{if(!$('title').value.trim()){$('title').value=T('untitled');edit({title:T('untitled')})}};
@@ -201,8 +222,63 @@ function draw(){process();const o=$('out');o.replaceChildren();spans=[];let last
   if(job.speakers>1&&nm(t.speaker)!=last){const w=document.createElement('button');w.className='who';w.textContent=nm(t.speaker);w.dataset.k=t.speaker;w.title=T('rename');
    w.onclick=()=>{const i=$('nm'+t.speaker);i.scrollIntoView({block:'center'});i.focus({preventScroll:true});i.select()};d.append(w)}
   last=nm(t.speaker);const p=document.createElement('p');p.className='txt';
-  t.words.forEach(([s,e,x,jn],i)=>{if(i&&!jn)p.append(' ');const q=document.createElement('span');q.textContent=x;q.onclick=()=>seek(s);p.append(q);spans.push([s,e,q])});
-  d.append(p);o.append(d)}search()}
+  t.words.forEach(([s,e,x,jn],i)=>{if(i&&!jn)p.append(' ');const q=document.createElement('span');q.textContent=x;q.onclick=()=>{if(getSelection().isCollapsed)seek(s)};q.at=[t.i,i?t.words[i][4]:0,t.words[i+1]?.[4]??job.turns[t.i].words.length];p.append(q);spans.push([s,e,q])});
+  const a=el('button','quiet plus',{title:T('p_add')});a.setAttribute('aria-label',T('p_add'));a.append(ic('plus')); a.onclick=()=>mark(t,a);
+  // смена говорящего: обычный список, лежащий поверх значка
+  const c=el('label','chg',{title:T('chg')}),m=el('select','');m.dataset.i=t.i;m.setAttribute('aria-label',T('chg'));used().forEach(k=>m.add(new Option(nm(k),k)));m.add(new Option(T('chg_new'),-1));m.value=t.speaker;m.onchange=()=>assign(t.i,+m.value);c.append(ic('who'),m);
+  const r=el('div','side');r.append(c,a);d.append(p,r);
+  if(t.over){const v=el('div','over');v.append(T('over'));for(const s of t.over)v.append(el('button','',{textContent:fmt(s),title:T('over_t'),onclick:()=>seek(Math.max(0,s-1))}));d.append(v)}
+  o.append(d)}search()}
+let undo=[];
+const undoing=()=>$('undo').hidden=!undo.length;
+const cutsOf=()=>job.turns.map(t=>[t.speaker,t.words.length,t.cut?1:0]);
+// заново делит те же слова на реплики; то же самое делает relay в archive.py
+function relay(turns,cuts){const ws=turns.flatMap(t=>t.words),ends=[];let p=0;
+ const out=cuts.map(([speaker,n,cut])=>{const w=ws.slice(p,p+=n);ends.push(p);return {speaker,start:w[0][0],end:w.at(-1)[1],text:joinWords(w),words:w,...(cut?{cut:1}:{})}});p=0;
+ for(const t of turns){for(const a of t.over||[]){const d=t.words.map(w=>Math.max(w[0]-a,a-w[1],0)),n=p+d.indexOf(Math.min(...d));(out[ends.findIndex(e=>n<e)].over??=[]).push(a)}p+=t.words.length}
+ return out}
+function setCuts(c){job.turns=relay(job.turns,c);edit({names,cuts:c});const y=scrollY;people();meta();draw();undoing();scrollTo(0,y)}
+// отдаёт слова говорящему k (-1 - новый человек); spots - [реплика, с какого слова, до какого]
+function give(spots,k){if(k<0){k=names.length;names.push('');job.speakers=names.length}
+ const out=[];undo.push(cutsOf());
+ const put=(s,n,cut)=>{const l=out.at(-1);if(!n)return;cut&&l&&l[0]==s?l[1]+=n:out.push([s,n,cut])}; // разрезанное склеивается, если говорящий снова один
+ cutsOf().forEach(([s,n,cut],i)=>{const x=spots.find(x=>x[0]==i);if(!x)return put(s,n,cut);
+  const [,a,b]=x;put(s,a,cut);put(k,b-a,a?1:cut);put(s,n-b,1)});
+ setCuts(out)}
+function assign(i,k){const w=job.turns[i].words,s=w[0];give([[i,0,w.length]],k);const n=job.turns.findIndex(t=>t.words.includes(s));document.querySelector(`.chg select[data-i="${n}"]`)?.focus({preventScroll:true})}
+$('undo').onclick=()=>{const c=undo.pop();if(c)setCuts(c)};
+// выделили слова - предлагаем выбрать, кто их сказал
+let ct;const shut=()=>$('cut').hidden=true;
+function picked(){const s=getSelection();if(!job||s.isCollapsed||!s.rangeCount||!$('out').contains(s.anchorNode)||!$('out').contains(s.focusNode))return [];
+ const r=s.getRangeAt(0),m=new Map();for(const [,,q] of spans){if(!r.intersectsNode(q))continue;
+  // край выделения, который только касается слова, словом не считаем
+  const z=document.createRange();z.selectNodeContents(q);if(r.compareBoundaryPoints(Range.START_TO_END,z)<=0||r.compareBoundaryPoints(Range.END_TO_START,z)>=0)continue;
+  const [i,a,b]=q.at,x=m.get(i);x?x[2]=b:m.set(i,[i,a,b])}
+ return [...m.values()]}
+function ask(){const x=picked();if(!x.length)return shut();
+ const c=$('cut'),h=el('p','',{textContent:T('cut')}),r=el('div','row'),go=k=>()=>{shut();getSelection().removeAllRanges();give(x,k)};
+ for(const k of used()){const b=el('button','',{textContent:nm(k),onclick:go(k)});b.style.color=col(k);r.append(b)}
+ r.append(el('button','',{textContent:T('chg_new'),onclick:go(-1)}));c.replaceChildren(h,r);c.hidden=false;
+ const g=[...getSelection().getRangeAt(0).getClientRects()].at(-1),o=c.offsetParent?.getBoundingClientRect()||{left:0,top:0};
+ const fits=g.bottom+8+c.offsetHeight<innerHeight;
+ c.style.left=Math.max(12,Math.min(g.left,document.documentElement.clientWidth-c.offsetWidth-12))-o.left+'px';
+ c.style.top=(fits?g.bottom+8:g.top-c.offsetHeight-8)-o.top+'px'}
+let down=false;addEventListener('pointerdown',e=>{down=true;if(!$('cut').contains(e.target))shut()});
+for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>{down=false;clearTimeout(ct);ct=setTimeout(ask,60)});
+document.addEventListener('selectionchange',()=>{clearTimeout(ct);if(!down)ct=setTimeout(ask,300)});
+$('cut').onpointerdown=e=>e.preventDefault();addEventListener('keydown',e=>{if(e.key=='Escape')shut()});addEventListener('hashchange',shut);
+// протокол: обычный текст, его правят руками; хранится в архиве вместе с записью
+function prot(x){$('pt').value=x;$('pt').hidden=$('pc').hidden=$('pp').hidden=!x}
+function setProt(x){prot(x);edit({protocol:x})}
+const pline=s=>`- [${fmt(s.start)}] ${job.speakers>1?nm(s.speaker)+': ':''}${s.text}`;
+const phead=()=>{const w=[...new Set(names.map(x=>x.trim()).filter(Boolean))];return [job.title,when(job.created)+' · '+fmt(job.duration),w.length?T('p_who',w.join(', ')):''].filter(Boolean).join('\n')};
+function mark(t,b){const h=T('p_mark')+':',l=pline(t);let x=$('pt').value.trimEnd()||phead();if(!x.split('\n').includes(l))setProt(x+(x.split('\n').includes(h)?'\n':'\n\n'+h+'\n')+l);
+ b.replaceChildren('✓');setTimeout(()=>b.replaceChildren(ic('plus')),1200)}
+$('pm').onclick=()=>{if($('pt').value.trim()&&!confirm(T('p_q')))return;const ms=langs(job).map(l=>findMinutes(view,l)).filter(Boolean),m=ms.length&&ms.reduce((a,b)=>{for(const k of ['deals','asks'])a[k]=[...a[k],...b[k].filter(x=>!a[k].some(y=>y.start==x.start&&y.text==x.text))].sort((x,y)=>x.start-y.start);return a},{deals:[],asks:[]}),f=(k,a)=>'\n\n'+T(k)+':\n'+(a.map(pline).join('\n')||'- '+T('p_none'));
+ setProt(phead()+(m?f('p_deals',m.deals)+f('p_asks',m.asks):''))};
+$('pt').oninput=()=>edit({protocol:$('pt').value});
+$('pc').onclick=async()=>{await navigator.clipboard.writeText($('pt').value);$('pc').textContent=T('copied');setTimeout(()=>$('pc').textContent=T('p_copy'),1500)};
+$('pp').onclick=()=>{const v=$('pt').value,c=$('pt').selectionStart,l=v.slice(v.lastIndexOf('\n',c-1)+1).split('\n')[0].match(/\[([\d:]+)\]/);if(l)seek(l[1].split(':').reduce((a,x)=>a*60+ +x,0))};
 function search(){hits.flat().forEach(s=>s.classList.remove('hit','on'));hits=[];hi=-1;const q=norm($('q').value.trim());if(q){let n=0;
  for(const t of view){const pos=[];let x='';t.words.forEach((w,i)=>{if(i&&!w[3])x+=' ';pos.push([x.length,x.length+w[2].length,spans[n++][2]]);x+=w[2]});x=norm(x);
   for(let a=0;(a=x.indexOf(q,a))>=0;a+=q.length)hits.push(pos.filter(p=>p[1]>a&&p[0]<a+q.length).map(p=>p[2]))}

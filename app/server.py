@@ -63,15 +63,17 @@ def watch():
         elif time.monotonic() - last > IDLE_MIN * 60: os._exit(0)
 
 
-def run(j, path, lang, speakers, terms, rec):
+def run(j, path, lang, speakers, terms, rec, vox):
     try:
         t0 = time.time()
-        j['stage'] = 'decode'
+        j['stage'], two = 'decode', None
         sysf = rec and rec['sys'] and rec['sys'].t0 and rec['sys'].path
         if sysf:
             try: mic = E.decode(path)
             except E.UserError: mic = E.np.zeros(0, E.np.float32)  # микрофон молчал или не писался
-            pcm = E.mix(mic, sysf, rec['sys'].t0 - (rec['mic_t0'] or rec['sys'].t0))
+            two = E.align(mic, sysf, rec['sys'].t0 - (rec['mic_t0'] or rec['sys'].t0))
+            pcm = E.mix(*two)
+            if speakers == 1: two = None
         else:
             if rec: E.finalize(path)
             pcm = E.decode(path)
@@ -86,14 +88,20 @@ def run(j, path, lang, speakers, terms, rec):
             j['stage'] = 'lang'
             lang, lang_p = E.detect_lang(pcm)
         j['stage'] = 'work'
-        if speakers == 1: j['p_diar'] = None
-        d = pool.submit(E.diarize, pcm, speakers, lambda x: j.update(p_diar=x)) if speakers != 1 else None
-        words = pool.submit(E.transcribe, pcm, lang, lambda x: j.update(p_asr=x), terms).result()
-        segs = []
-        if d:
-            try: segs = d.result()
-            except Exception:  # текст важнее: без голосов тоже отдаём
-                traceback.print_exc(); warn.append('w_diar')
+        if speakers == 1 or (two and speakers == 2): j['p_diar'] = None
+        prog = lambda x: j.update(p_diar=x)
+        if two:  # созвон: каждую сторону распознаём отдельно, поэтому одновременная речь не смешивается
+            words = [E.transcribe(p, lang, lambda x, k=k: j.update(p_asr=(k + x) / 2), terms) for k, p in enumerate(two)]
+            words[0] = E.drop_echo(*words)
+        else:
+            d = pool.submit(E.diarize, pcm, speakers, prog) if speakers != 1 else None
+            words = [E.transcribe(pcm, lang, lambda x: j.update(p_asr=x), terms)]
+        segs = [[] for _ in words]
+        try:
+            if two: segs = E.call_voices(words, two, speakers, prog)
+            elif d: segs = [d.result()]
+        except Exception:  # текст важнее: без голосов тоже отдаём
+            traceback.print_exc(); warn.append('w_diar')
         audio = dst
         if enc:
             try:
@@ -102,8 +110,14 @@ def run(j, path, lang, speakers, terms, rec):
             except Exception:
                 traceback.print_exc(); tmp.unlink(missing_ok=True); audio = path if rec else None
                 warn.append('w_audio')
-        if not words: raise E.UserError('no_speech')
-        turns, n = E.turns(words, segs)
+        if not any(words): raise E.UserError('no_speech')
+        tracks, plain = [[x] for x in zip(words, segs)], [(k, w, s) for k, (w, s) in enumerate(zip(words, segs))]
+        if vox and E.HAS_VOX:
+            for k, (w, s) in enumerate(zip(words, segs)):
+                try: tracks[k] = E.untangle(two[k] if two else pcm, w, s, lang, terms, lambda x: j.update(p_diar=.99))
+                except Exception: traceback.print_exc()  # остаётся обычный текст
+        turns, n = E.turns(*((k, *x) for k, t in enumerate(tracks) for x in t))
+        E.mark_overlaps(turns, plain)
         A.add(id=j['id'], title=pathlib.PurePath(j['name']).stem or 'Audio', source=j['name'], lang=lang, lang_p=lang_p,
               duration=j['duration'], took=time.time() - t0, speakers=n, turns=turns, warn=' '.join(warn) or None,
               audio=audio and audio.relative_to(A.ROOT).as_posix())
@@ -144,17 +158,18 @@ def bye():
 
 
 def check(lang, speakers, terms):
-    if lang != 'auto' and lang not in E.LANGS: raise HTTPException(400, 'bad_lang')
+    two = lang.split(',')  # один язык или два через запятую
+    if lang != 'auto' and (len(two) > 2 or len(set(two)) < len(two) or not set(two) <= set(E.LANGS)): raise HTTPException(400, 'bad_lang')
     if not 0 <= speakers <= 20: raise HTTPException(400, 'bad_speakers')
     terms = ', '.join(x.strip() for x in terms.replace('\0', '').replace('\n', ',').split(',') if x.strip())
     if len(terms) > 5000: raise HTTPException(400, 'long_terms')
     return terms
 
 
-def start(name, path, lang, speakers, terms, rec=None):
+def start(name, path, lang, speakers, terms, rec=None, vox=False):
     i = uuid.uuid4().hex
     jobs[i] = dict(id=i, name=name, stage='queued', p_asr=0, p_diar=0)
-    queue.submit(run, jobs[i], path, lang, speakers, terms, rec)
+    queue.submit(run, jobs[i], path, lang, speakers, terms, rec, vox)
     return {'id': i}
 
 
@@ -171,6 +186,10 @@ def index():
 
 @app.get('/text.js')
 def text_js(): return FileResponse(HERE / 'text.js', media_type='text/javascript; charset=utf-8', headers={'Cache-Control': 'no-cache'})
+
+
+@app.get('/minutes.js')
+def minutes_js(): return FileResponse(HERE / 'minutes.js', media_type='text/javascript; charset=utf-8', headers={'Cache-Control': 'no-cache'})
 
 
 @app.get('/i18n.js')
@@ -190,6 +209,10 @@ def ping(): return {}
 def privacy(ui: str = 'en'):
     console.set_ui(ui)
     return {'risk': guard.folder_risk(A.ROOT)}
+
+
+@app.get('/api/vox')
+def vox_(): return E.HAS_VOX  # без файлов модели страница прячет галочку
 
 
 @app.get('/api/langs')
@@ -226,26 +249,26 @@ async def rec_add(i: str, req: Request, t0: float = 0, reset: bool = False):
     return {'sys': s and s.level, 'sys_error': s and s.error}
 
 
-def finish(i, lang, speakers, terms):
+def finish(i, lang, speakers, terms, vox=False):
     with rec_lock: r = recs.pop(i, None)
     if not r: raise HTTPException(404, 'no_rec')
     if r['sys']: r['sys'].stop()
-    return start(r['path'].name, r['path'], lang, speakers, terms, r)
+    return start(r['path'].name, r['path'], lang, speakers, terms, r, vox)
 
 
 @app.post('/api/rec/{i}/done')
-def rec_done(i: str, lang: str = Form('auto'), speakers: int = Form(0), terms: str = Form('')):
-    return finish(i, lang, speakers, check(lang, speakers, terms))
+def rec_done(i: str, lang: str = Form('auto'), speakers: int = Form(0), terms: str = Form(''), vox: bool = Form(False)):
+    return finish(i, lang, speakers, check(lang, speakers, terms), vox)
 
 
 @app.post('/api/jobs')
 def create(file: UploadFile = File(...), lang: str = Form('auto'), speakers: int = Form(0),
-           terms: str = Form('')):
+           terms: str = Form(''), vox: bool = Form(False)):
     terms = check(lang, speakers, terms)
     fd, path = tempfile.mkstemp(dir=TMP)
     with os.fdopen(fd, 'wb') as f:
         while b := file.file.read(1 << 20): f.write(b)
-    return start(file.filename, pathlib.Path(path), lang, speakers, terms)
+    return start(file.filename, pathlib.Path(path), lang, speakers, terms, vox=vox)
 
 
 @app.get('/api/jobs/{i}')
@@ -260,8 +283,9 @@ def arch(q: str = ''): return A.find(q)
 
 
 @app.patch('/api/archive/{i}')
-def arch_edit(i: str, title: str | None = Body(None), comment: str | None = Body(None), names: list[str] | None = Body(None)):
-    if not A.update(i, title, comment, names): raise HTTPException(404, 'no_item')
+def arch_edit(i: str, title: str | None = Body(None), comment: str | None = Body(None), names: list[str] | None = Body(None),
+              protocol: str | None = Body(None), cuts: list[list[int]] | None = Body(None)):
+    if not A.update(i, title, comment, names, protocol, cuts): raise HTTPException(404, 'no_item')
     return {}
 
 
