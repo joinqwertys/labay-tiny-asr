@@ -66,7 +66,8 @@ This is an unofficial project. It is not made or endorsed by Telegram or the Tin
 
 - Reads m4a (iPhone Voice Memos), mp3, wav, ogg, flac, mp4 and most other audio and video formats.
 - Records the microphone, or the microphone and computer sound together for calls.
-- Separates speakers. You type a name once and it appears everywhere. A line can be moved to another person or cut in two.
+- Separates speakers. You type a name once and it appears everywhere. If a line went to the wrong person, move it with one click.
+- **Cuts a line by selecting words.** When two people ended up in one line, select the words and pick who said them: the line splits there. It works on old recordings too, and there is an Undo button.
 - Handles recordings with two languages.
 - Marks places where people spoke at the same time.
 - Plays the sound from any word you click.
@@ -153,7 +154,7 @@ The program is provided “as is”, without warranty. To the fullest extent per
 
 ## Speed and accuracy
 
-- On a Ryzen 7 9700X, an 11-minute recording with speaker separation took about 46 seconds. Slower computers take longer.
+- On a Ryzen 7 9700X, an 11-minute recording with speaker separation took about 46 seconds in version 1.0. Version 1.1 is about 30% faster: a 3-minute recording took about 11 seconds instead of 17. Slower computers take longer.
 - On 14 short Russian test clips, about 9% of words had errors. This is a small check, not a benchmark. The [TinyASR benchmark](https://dkaraush.github.io/tinyasr/benchmark.html) has proper numbers.
 - Overlapping speech and distant microphones give more errors. On calls, your side and the other side are recognised separately, which avoids most of this. For a single microphone there is an experimental option based on VoxLock, off by default. In a small check it helped with English and changed almost nothing in Russian.
 - A recording can have one or two languages. Phrases in any other language come out badly.
