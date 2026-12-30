@@ -1,152 +1,197 @@
 <!DOCTYPE html>
 <html lang="en" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="google" content="notranslate"><title>Labay Tiny ASR</title>
-<style>
-:root{color-scheme:light dark;accent-color:var(--acc);scrollbar-color:var(--line) transparent;
---bg:light-dark(#f6f7f8,#15181b);--card:light-dark(#fff,#1e2226);--fg:light-dark(#1b2024,#e6e9ec);--dim:light-dark(#5c666f,#9aa5af);
---line:light-dark(#d9dee2,#343a40);--edge:light-dark(#8b959d,#6b757e);--acc:light-dark(#0b6bb8,#62b0ee);--onacc:light-dark(#fff,#0d1a26);--err:light-dark(#b3261e,#ff9d94);
---tint:color-mix(in srgb,var(--acc) 12%,var(--card))}
-*{box-sizing:border-box}[hidden]{display:none!important}::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
-body{margin:0;background:var(--bg);color:var(--fg);caret-color:var(--acc);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:28px 20px 80px}
-h1,h2,h3,p{margin:0}h1{font-size:24px;line-height:1.25}h2{font-size:19px;line-height:1.3}h3{font-size:16px}small,.note{color:var(--dim);font-size:14px;line-height:1.45}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-button,select,input,textarea{font:inherit;color:inherit}
-button,select{min-height:40px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;transition:border-color .15s,background-color .15s}
-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
-button:disabled{opacity:.5;cursor:default}button:hover,select:hover{border-color:var(--acc)}button:active{background:var(--tint)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.quiet{border-color:transparent;background:none;color:var(--dim)}.quiet:hover{color:var(--fg)}
-.icon{padding:0;width:40px}.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}.pri:hover{background:color-mix(in srgb,var(--acc) 88%,var(--fg))}.pri:active{background:color-mix(in srgb,var(--acc) 75%,var(--fg))}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input:not([type=checkbox],[type=file]),textarea{min-height:40px;min-width:0;width:100%;background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:7px 11px}textarea{resize:vertical;display:block}::placeholder{color:var(--dim);opacity:1}
-input[type=checkbox]{width:18px;height:18px;margin:0}.ck{display:inline-flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}
-.opts{display:flex;flex-wrap:wrap;gap:16px;margin:22px 0}.opts>div{flex:1 1 240px}.opts label:not(.ck){display:grid;gap:5px;font-size:14px;color:var(--dim)}#l2b{margin-top:10px}.opts .ck{margin-top:4px}.opts select{color:var(--fg);font-size:16px;width:100%}
-summary{cursor:pointer;border-radius:6px}
-#set{border-block:1px solid var(--line);margin:0 0 22px}#set>summary{padding:13px 0;display:flex;align-items:center;gap:10px;list-style:none}#set>summary::-webkit-details-marker{display:none}
-#set>summary svg{transition:transform .18s}#set[open]>summary svg{transform:rotate(90deg)}#sum{margin-left:auto;text-align:right}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;padding:6px 0 18px;position:relative}.two::before{content:"";position:absolute;inset:6px auto 18px 50%;border-left:1px solid var(--line)}
-.ed{min-width:0}.ed>.note{margin:3px 0 12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.chips:not(:empty){margin-top:10px}
-.chips li{display:flex;max-width:100%;background:var(--tint);border-radius:8px}.chips button{min-height:34px;border:0;background:none;padding:4px 4px 4px 11px;overflow-wrap:anywhere;text-align:left}.chips button+button{padding:0;width:32px;flex:none;color:var(--dim)}
-.chips button:hover{color:var(--acc)}
-.add{display:grid;grid-template-columns:1fr 40px;gap:6px}
-.rule{display:grid;grid-template-columns:1fr 18px 1fr 32px;gap:6px;align-items:center;margin-bottom:6px;color:var(--dim)}.rule input{color:var(--fg)}.rule.head{font-size:14px;margin-bottom:4px}.rule button{width:32px;color:var(--dim)}
-.bulk{margin-top:12px;font-size:14px}.bulk>summary{color:var(--dim);display:inline-block;padding:4px 0}.bulk>summary:hover{color:var(--fg)}.bulk textarea{font-size:16px;margin:6px 0 8px}.bulk [role=status]{flex:1 1 160px}
-#drop{display:block;border:2px dashed var(--edge);border-radius:12px;background:var(--card);padding:34px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background-color .15s}
-#drop.over,#drop:hover,#drop:focus-within{border-color:var(--acc)}#drop.over{background:var(--tint)}#drop b{color:var(--acc)}#drop small{display:block;margin-top:4px}#drop.off{opacity:.55;cursor:default;pointer-events:none}
-#file{position:absolute;opacity:0;width:1px;height:1px}
-#mic{margin-top:14px}#recp{margin-top:14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}#recp p{margin-top:8px;overflow-wrap:anywhere}#dot{width:12px;height:12px;border-radius:50%;background:var(--err)}#rt{min-width:56px;font-variant-numeric:tabular-nums}#lvl{flex:1 1 140px;height:12px}
-header .row{flex-wrap:nowrap;gap:4px;white-space:nowrap}header h1{white-space:nowrap;font-size:22px}header button{padding-inline:12px}
-#risk{margin-top:14px}#ui{display:flex;margin:0 6px 0 0;padding:2px;border:1px solid var(--line);border-radius:8px}#ui button{min-height:34px;padding:0 9px;border:0;border-radius:6px;background:none;color:var(--dim);font-size:14px;font-weight:600}#ui button:hover{color:var(--fg)}#ui button[aria-pressed=true]{background:var(--tint);color:var(--fg)}
-.tab{padding:7px 12px;border-radius:8px;color:var(--dim);text-decoration:none}.tab:hover{color:var(--fg)}.tab[aria-current]{background:var(--tint);color:var(--fg);font-weight:600}
-.recing #vn::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--err);margin-right:8px}
-body:not([data-v=new]) .only-new,body:not([data-v=arch]) .only-arch,body:not([data-v=rec]) .only-rec,body[data-v=arch] #set{display:none}
-#arch{padding-top:22px}#arch h2{margin-bottom:12px}#an{margin:10px 0}#al{list-style:none;margin:0;padding:0}#al li{border-top:1px solid var(--line)}
-#al a{display:grid;grid-template-columns:1fr auto;gap:2px 18px;padding:13px 10px;margin:0 -10px;border-radius:8px;color:inherit;text-decoration:none}#al a:hover{background:var(--tint)}#al b{overflow-wrap:anywhere}#al time{color:var(--dim);font-size:14px;text-align:right}#al span{grid-column:1/-1;color:var(--dim);font-size:14px;overflow-wrap:anywhere}#al .sn{color:var(--fg)}#al mark{background:light-dark(#ffe27a,#6b5710);color:inherit}
-.ttl{display:flex;gap:8px;align-items:center}#title{font-size:21px;font-weight:600;border-color:transparent;background:none;margin-left:-12px}#title:hover{border-color:var(--line)}#title:focus{background:var(--card);border-color:var(--edge)}
-.cm{display:grid;gap:4px;margin-top:14px}#sv{min-height:20px;margin-top:4px}
-#status{margin:22px 0}#stage{margin-bottom:6px}progress{width:100%;height:8px}.err{color:var(--err)}
-#res{padding-top:4px}#meta{color:var(--dim);font-size:14px;margin:4px 0 0;overflow-wrap:anywhere}
-#bar{position:sticky;top:0;background:var(--bg);padding:14px 0;border-bottom:1px solid var(--line);z-index:1}#bar audio{width:100%;height:40px;display:block;margin-bottom:10px}
-#find{margin-top:8px}#find input{flex:0 1 280px}#flags{column-gap:22px;padding-top:12px}#cnt{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-#who{padding:18px 0}#wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px;margin:10px 0 8px}.nm{display:grid;grid-template-columns:12px 1fr 40px;gap:8px;align-items:center}.nm::before{content:"";height:12px;border-radius:50%;background:var(--c)}
-#prot{padding:18px 0;margin-bottom:18px;border-block:1px solid var(--line)}#prot .note{margin:3px 0 12px;max-width:70ch}#pt{field-sizing:content;max-height:60vh;margin-bottom:10px}
-.side{grid-column:3;grid-row:1;display:flex;gap:4px;align-self:start}.chg{position:relative;display:grid;place-items:center;width:32px;height:28px;border-radius:8px;color:var(--dim)}.chg:hover{color:var(--acc)}.chg:focus-within{outline:2px solid var(--acc)}.chg select{position:absolute;inset:0;width:100%;min-height:0;height:100%;padding:0;opacity:0}#cut{position:absolute;z-index:2;max-width:min(340px,calc(100vw - 24px));max-height:300px;overflow:auto;padding:10px;background:var(--card);border:1px solid var(--edge);border-radius:10px;box-shadow:0 6px 24px #0006}#cut p{color:var(--dim);font-size:14px;margin-bottom:6px}#cut button{min-height:34px;padding:4px 11px}#undo{margin-left:auto}
-.over{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;color:var(--dim);font-size:14px}.over button{min-height:0;padding:0 4px;border:0;background:none;color:var(--acc);font-variant-numeric:tabular-nums}
-.plus{min-height:0;width:32px;height:28px;padding:0;color:var(--dim)}.plus:hover{color:var(--acc)}
-.turn{display:grid;grid-template-columns:64px minmax(0,70ch) 68px;gap:2px 12px;margin:0 0 16px}
-.t{grid-row:1;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;min-height:0;border:0;background:none;padding:2px 0;justify-content:start;align-self:start}.t:hover{color:var(--acc)}
-.who{grid-column:2;justify-self:start;font-weight:600;min-height:0;border:0;border-radius:4px;background:none;padding:0;color:var(--c);text-underline-offset:4px}.who:hover{text-decoration:underline}
-.txt{grid-column:2;overflow-wrap:anywhere}.txt span{cursor:pointer;border-radius:3px}.txt span:hover,.now{background:color-mix(in srgb,var(--acc) 24%,transparent)}
-.txt .hit{background:light-dark(#ffe27a,#6b5710)}.txt .hit.on{outline:2px solid var(--acc)}
-dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(940px,calc(100vw - 32px));max-height:86vh;padding:0 28px 28px;overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#0009}dialog form{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
-#hb h2{display:none}#hb p{margin:14px 0 0;max-width:68ch}.hw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}#hb nav{position:sticky;top:76px;align-self:start;display:grid;gap:2px}#hb nav button{justify-content:flex-start;text-align:left;padding:8px 12px;border:0;background:none;color:var(--dim)}#hb nav button:hover{color:var(--fg)}#hb nav button[aria-current]{background:var(--tint);color:var(--fg);font-weight:600}
-@media(max-width:700px){.hw{grid-template-columns:minmax(0,1fr);gap:18px}#hb nav{position:static;display:flex;flex-wrap:wrap}}
-#hb a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
-#hb h3{font-size:20px;margin:0}#hb h4{font-size:16px;margin:26px 0 0;padding-top:20px;border-top:1px solid var(--line)}#hb h3+h4{margin-top:14px;padding-top:0;border:0}#hb ul{max-width:68ch;margin:8px 0 0;padding-left:20px}#hb li{margin:6px 0}#hb .tb{overflow-x:auto;margin-top:12px}#hb table{border-collapse:collapse;width:100%;font-size:15px}#hb th,#hb td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}#hb th{color:var(--dim);font-size:14px;font-weight:600}#hb td:first-child{width:27%}#hb td:last-child{width:23%;padding-right:0}#hb code{font-family:Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
-@media(max-width:800px){header{flex-wrap:wrap}}@media(max-width:700px){#bar{position:static}#find input{flex:1 1 120px}.two{grid-template-columns:1fr;gap:26px}.two::before{display:none}.ed+.ed{border-top:1px solid var(--line);padding-top:20px}.turn{grid-template-columns:48px minmax(0,1fr) 32px}dialog{padding:0 18px 22px}#sum{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body spellcheck="false"><svg hidden><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol><symbol id="i-who" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-to" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></svg>
+<meta name="google" content="notranslate"><title>Labay Tiny ASR</title><link rel="stylesheet" href="/style.css">
+<script>if(localStorage.theme)document.documentElement.style.colorScheme=localStorage.theme</script></head><body spellcheck="false">
+<!-- значки: Lucide, ISC, см. THIRD_PARTY.md --><svg hidden><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-call" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"/></symbol><symbol id="i-bin" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor"/></symbol><symbol id="i-who" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-to" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="5" height="16" rx="1.5"/><rect x="5" y="4" width="5" height="16" rx="1.5"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></symbol><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/></symbol><symbol id="i-again" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M16 2v2M17.915 22a6 6 0 0 0-12 0M8 2v2"/><circle cx="12" cy="12" r="4"/><rect x="3" y="4" width="18" height="18" rx="2"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M4 7V4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2h-3M14 2v4a2 2 0 0 0 2 2h4"/><path d="M2 19v-3a4 4 0 0 1 8 0v3M2 17h1a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1 1 1 0 0 1-1-1zM10 17H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 1 1 0 0 0 1-1z"/></symbol><symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol><symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM22 9l-6 6M16 9l6 6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol></svg>
 <main>
-<header><h1 data-t="app"></h1><nav class="row" data-al="sections"><a class="tab" id="vn" href="#" data-t="tab_new"></a><a class="tab" id="va" href="#archive" data-t="archive"></a></nav><div class="row"><fieldset id="ui" data-al="ui"><button value="en" title="English" lang="en">EN</button><button value="uk" title="Українська" lang="uk">UA</button><button value="ru" title="Русский" lang="ru">RU</button></fieldset><button id="help" data-t="help"></button><button class="quiet" id="quit" data-ti="quit_t" data-t="quit"></button></div></header>
+<header class="top_"><a class="brand" href="#"><span class="mark"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><span><b data-t="app"></b><small data-t="by"></small></span></a>
+<nav class="seg" data-al="sections"><a id="vn" href="#"><svg><use href="#i-mic"/></svg> <span data-t="tab_new"></span></a><a id="va" href="#archive"><svg><use href="#i-box"/></svg> <span data-t="archive"></span></a><a id="vs" href="#settings"><svg><use href="#i-gear"/></svg> <span data-t="prefs"></span></a></nav>
+<div class="tools"><fieldset id="ui" class="seg" data-al="ui"><button value="en" title="English" lang="en">EN</button><button value="uk" title="Українська" lang="uk">UA</button><button value="ru" title="Русский" lang="ru">RU</button></fieldset><button class="icon" id="theme"></button><button class="icon" id="help" data-ti="help" data-al="help"><svg><use href="#i-help"/></svg></button><button class="icon" id="quit" data-ti="quit_t" data-al="quit"><svg><use href="#i-power"/></svg></button></div></header>
 <p class="err" id="risk" role="alert" hidden></p>
-<div class="opts only-new">
-<div><label><span data-t="lang"></span><select id="lang"><option value="" data-t="choose" disabled selected hidden></option></select></label>
-<label id="l2b"><span data-t="lang2"></span><select id="lang2"><option value="" data-t="lang2_no"></option></select></label>
-<label class="ck"><input type="checkbox" id="la"><span data-t="auto"></span></label><p class="note" id="lan" data-t="lang_n" hidden></p></div>
-<div><label><span data-t="spk"></span><select id="spk"><option value="" data-t="choose" disabled selected hidden></option><option value="1" data-t="one"></option></select></label>
-<label class="ck"><input type="checkbox" id="sa"><span data-t="auto"></span></label><p class="note" id="san" data-t="spk_n" hidden></p></div>
+
+<section class="only-new pg" id="src"><div class="hd"><div><h1 data-t="tab_new"></h1><p class="note" data-t="src_n"></p></div><span class="local note" data-t="local"></span></div>
+<div id="recp" class="block" hidden><h2><span id="dot"></span><span id="rh"></span></h2><b id="rt">0:00</b><div id="lv" aria-hidden="true"></div><meter class="sr" id="lvl" max="1" data-al="lvl"></meter><p class="note" id="rn" role="status"></p><button class="pri" id="stop"><svg><use href="#i-stop"/></svg><span data-t="stop"></span></button></div>
+<div id="add"><h2 class="sr" id="howh" data-t="src_rec"></h2><div id="how" role="group" aria-labelledby="howh">
+<button class="way main" value="mic"><span class="badge"><svg><use href="#i-mic"/></svg></span><svg class="deco" viewBox="0 0 126 30" aria-hidden="true"><path d="M2 13v4M8 3v24M14 9v12M20 6v18M26 12v6M32 11v8M38 9v12M44 13v4M50 5v20M56 12v6M62 2v26M68 8v14M74 6v18M80 10v10M86 12v6M92 13v4M98 7v16M104 12v6M110 4v22M116 10v10M122 13v4"/></svg><b data-t="how_mic"></b><span class="note" data-t="how_mic_n"></span><span class="go_"><i><svg><use href="#i-rec"/></svg></i><span data-t="rec_go"></span></span></button>
+<button class="way" value="sys"><span class="badge"><svg><use href="#i-call"/></svg></span><svg class="deco" viewBox="0 0 90 30" aria-hidden="true"><path d="M2 3v24M8 6v18M14 7v16M20 12v6M26 13v4M32 12v6M38 6v18M44 10v10M50 3v24M56 8v14M62 6v18M68 5v20M74 11v8M80 13v4M86 8v14"/></svg><b data-t="how_sys"></b><span class="note" data-t="how_sys_n"></span><span class="go_"><i><svg><use href="#i-rec"/></svg></i><span data-t="rec_go"></span></span></button></div>
+<label id="drop"><input type="file" id="file" accept="audio/*,video/*,.m4a,.qta,.caf,.amr,.opus,.ogg,.oga,.aac,.flac,.wma,.mka"><span class="badge"><svg><use href="#i-file"/></svg></span><span><b data-t="src_file"></b><small><span data-t="drop_h"></span><span data-t="formats"></span></small></span><span class="btn"><svg><use href="#i-plus"/></svg><span data-t="pick"></span></span></label></div>
+<div id="status" class="block" role="status" hidden><div id="stage"></div><progress id="prog" max="1"></progress></div>
+<div id="todo" hidden><div class="sec"><h2 data-t="todo"></h2><a href="#archive" class="back" data-t="all_arch"></a></div><ul class="al" id="tdl"></ul></div></section>
+
+<section id="arch" class="only-arch pg"><div class="hd"><h1 data-t="archive"></h1></div><div class="search"><svg><use href="#i-find"/></svg><input type="search" id="aq" data-ph="aq" data-al="aq_l"></div><p class="note" id="an" role="status"></p><ul class="al" id="al"></ul></section>
+
+<section id="prefs" class="only-prefs pg"><div class="hd"><h1 data-t="prefs"></h1></div>
+<div class="pbar"><div class="seg" id="pt_" role="tablist" data-al="prefs"><a role="tab" id="pg" href="#settings" data-t="gen"></a><a role="tab" id="pa" href="#about" data-t="about"></a></div><a class="btn" id="gh" target="_blank" rel="noreferrer"><svg><use href="#i-branch"/></svg><span data-t="l_repo"></span></a></div>
+<div id="pg_" role="tabpanel" aria-labelledby="pg">
+<section class="block duo"><div><h3 data-t="ppl"></h3><p class="note" data-t="ppl_n"></p></div><textarea id="ppl" rows="2" data-gramm="false" data-al="ppl" data-ph="ppl_ph"></textarea><datalist id="ppd"></datalist></section>
+<section class="block duo"><div><h3 id="moh" data-t="mo"></h3><p class="note" data-t="mo_n"></p></div><fieldset class="seg" id="mo" aria-labelledby="moh"><label><input type="radio" name="mo" value="full"><span data-t="mo_full"></span></label><label><input type="radio" name="mo" value="auto"><span data-t="mo_auto"></span></label><label><input type="radio" name="mo" value="less"><span data-t="mo_less"></span></label></fieldset></section>
+<section class="block"><div class="mh"><h3 id="vmh" data-t="vm"></h3><span class="note" data-t="ver_h"></span></div><p class="note" data-t="vm_n"></p><fieldset id="vm" class="list" aria-labelledby="vmh"></fieldset></section>
+<section class="block" id="osb" hidden><div class="mh"><h3 id="osh" data-t="os"></h3><span class="note" data-t="ver_h"></span></div><p class="note" data-t="os_n"></p><fieldset id="os" class="list" aria-labelledby="osh"></fieldset></section>
+<section class="block"><div class="mh"><h3 data-t="asr"></h3><span class="note" data-t="ver_h"></span></div><p class="note" data-t="am_n"></p><div id="am" class="list"></div></section>
+<section class="block" id="smn"><h3 data-t="sm_h"></h3><p class="note" data-t="sm_n"></p><div class="list" id="dls"></div></section>
+<div id="sms" class="gap" hidden><section class="block"><div class="mh"><h3 id="wmh" data-t="wm"></h3><span class="note" data-t="ver_h"></span></div><p class="note" data-t="wm_n"></p><fieldset id="wm" class="list" aria-labelledby="wmh"></fieldset></section>
+<section class="block"><div class="mh"><h3 id="kmh" data-t="km"></h3><span class="note" data-t="ver_h"></span></div><p class="note" data-t="km_n"></p><fieldset id="km" class="list" aria-labelledby="kmh"></fieldset></section></div>
+<section class="block"><h3 data-t="libs"></h3><p class="note" data-t="ver_n"></p><div class="libs" id="libs"></div></section></div>
+<div id="pa_" role="tabpanel" aria-labelledby="pa" hidden>
+<section class="block"><div class="ab_"><span class="mark"><svg aria-hidden="true"><use href="#i-wave"/></svg></span><div><h2 data-t="app"></h2><p class="note" data-t="by"></p><p class="note" id="appv"></p></div></div>
+<h3 data-t="a_why"></h3><p class="prose" data-t="a_why_t"></p><h3 data-t="a_me"></h3><p class="prose" data-t="a_me_t"></p><div class="links" id="links"></div></section>
+<section class="block"><h3 data-t="a_log"></h3><p class="note" data-t="a_log_n"></p><div id="log"></div></section></div></section>
+
+<section id="res" class="only-rec pg" hidden><a class="back" href="#archive"><svg><use href="#i-left"/></svg><span data-t="to_arch"></span></a>
+<div class="block" id="rcard"><div class="ttl"><input id="title" data-al="title" maxlength="300"><button class="red icon" id="del" data-ti="del" data-al="del"><svg><use href="#i-bin"/></svg></button></div><p id="meta" class="note"></p><div id="tr"></div>
+<label class="cm fl"><span data-t="comment"></span><textarea id="comment" data-gramm="false" rows="1" data-ph="comment_ph"></textarea></label><p class="note" id="sv" role="status"></p>
+<div id="snd" class="done"><p class="note"><span data-t="snd"></span> <code id="sndp"></code></p><p class="note" id="sndo"></p><div class="row"><button id="ag"><svg><use href="#i-again"/></svg><span data-t="ag"></span></button><button class="quiet" id="sndc"><svg><use href="#i-copy"/></svg><span data-t="snd_c"></span></button></div></div></div>
+<section id="setup"><div id="agh" hidden><h2 data-t="ag"></h2><p class="note" data-t="ag_n"></p></div><p class="note" id="nwn" data-t="new_n"></p>
+<div id="cfg"><div class="opts">
+<section class="block" aria-labelledby="gl"><h2 id="gl" data-t="g_lang"></h2><div class="fld">
+<label class="fl"><span data-t="lang"></span><select id="lang"><option value="" data-t="choose" disabled selected hidden></option></select></label>
+<label class="fl"><span data-t="lang2"></span><select id="lang2"><option value="" data-t="lang2_no"></option></select></label>
+<div><label class="ck sw"><input type="checkbox" role="switch" id="la"><span data-t="auto_l"></span></label><p class="note" id="lan" data-t="lang_n" hidden></p></div></div></section>
+<section class="block" aria-labelledby="gs"><h2 id="gs" data-t="g_spk"></h2><div class="fld">
+<div class="fl"><span id="spkl" data-t="spk"></span><fieldset id="spk" class="seg" aria-labelledby="spkl"></fieldset></div>
+<div><label class="ck sw"><input type="checkbox" role="switch" id="sa"><span data-t="auto_s"></span></label><p class="note" id="san" data-t="spk_n" hidden></p></div>
+<div id="vxb" hidden><label class="ck sw"><input type="checkbox" role="switch" id="vx"><span><span data-t="vox"></span><span class="note" data-t="vox_n"></span></span></label><label id="vxsl" class="fl"><span data-t="os"></span><select id="vxs"></select></label></div></div></section>
+<section class="block" id="asb" aria-labelledby="gm" hidden><h2 id="gm" data-t="asr"></h2><div class="fld">
+<fieldset id="asr" class="seg" aria-labelledby="gm"></fieldset><p class="note" id="asn" role="status"></p></div></section>
 </div>
-<div class="only-new" id="vxb" style="margin-bottom:1rem" hidden><label class="ck"><input type="checkbox" id="vx"><span data-t="vox"></span></label><p class="note" data-t="vox_n"></p></div>
-<details id="set"><summary><svg><use href="#i-right"/></svg><h2 data-t="dict"></h2><span class="note" id="sum"></span></summary><div class="two">
+<details id="set" class="block"><summary><h2 data-t="dict"></h2><span class="note" id="sum"></span></summary><div class="two">
 <section class="ed" aria-labelledby="th"><h3 id="th" data-t="terms"></h3><p class="note" data-t="terms_n"></p>
 <form class="add" id="tf"><input id="ti" data-ph="term_ph" aria-labelledby="th" autocomplete="off"><button class="icon" data-al="term_add" data-ti="term_add"><svg><use href="#i-plus"/></svg></button></form>
 <ul class="chips" id="tl"></ul>
 <details class="bulk"><summary data-t="bulk"></summary><textarea id="tb" rows="4" data-al="tb_l" data-ph="tb_ph"></textarea><div class="row"><button id="tbg" data-t="tb_go"></button><span class="note" role="status" id="tbs" data-t="tb_n"></span></div></details></section>
-<section class="ed" aria-labelledby="rh"><h3 id="rh" data-t="rules"></h3><p class="note" data-t="rules_n"></p>
+<section class="ed" aria-labelledby="rh_"><h3 id="rh_" data-t="rules"></h3><p class="note" data-t="rules_n"></p>
 <div class="rule head" aria-hidden="true"><span data-t="from"></span><span></span><span data-t="to"></span></div><div id="rl"></div><button id="ra"><svg><use href="#i-plus"/></svg><span data-t="rule_add"></span></button>
 <details class="bulk"><summary data-t="bulk"></summary><textarea id="rb" rows="4" data-al="rb_l" data-ph="rb_ph"></textarea><div class="row"><button id="rbg" data-t="rb_go"></button><span class="note" role="status" id="rbs" data-t="rb_n"></span></div></details></section>
 </div></details>
-<section class="only-new" id="src"><label id="drop"><input type="file" id="file" accept="audio/*,video/*,.m4a,.qta,.caf,.amr,.opus,.ogg,.oga,.aac,.flac,.wma,.mka"><b data-t="pick"></b><span data-t="drop"></span>
-<small data-t="formats"></small></label>
-<div class="row" id="mic"><button id="rec"><svg><use href="#i-mic"/></svg><span data-t="rec"></span></button><label class="ck"><input type="checkbox" id="sys"><span data-t="sys"></span></label></div>
-<div id="recp" hidden><div class="row"><span id="dot"></span><b id="rt">0:00</b><meter id="lvl" max="1" data-al="lvl"></meter><button class="pri" id="stop"><svg><use href="#i-stop"/></svg><span data-t="stop"></span></button></div><p class="note" id="rn" role="status"></p></div>
-<div id="status" role="status" hidden><div id="stage"></div><progress id="prog" max="1"></progress></div></section>
-<section id="arch" class="only-arch"><h2 data-t="archive"></h2><input type="search" id="aq" data-ph="aq" data-al="aq_l"><p class="note" id="an" role="status"></p><ul id="al"></ul></section>
-<section id="res" class="only-rec" hidden><div class="ttl"><input id="title" data-al="title" maxlength="300"><button class="quiet" id="del" data-t="del"></button></div><p id="meta"></p>
-<label class="cm"><span class="note" data-t="comment"></span><textarea id="comment" data-gramm="false" rows="2" data-ph="comment_ph"></textarea></label><p class="note" id="sv" role="status"></p><div id="bar"><audio id="au" controls></audio><div class="row">
-<button class="pri" id="copy" data-t="copy"></button><button id="txt" data-t="txt"></button><button id="srt" data-t="srt"></button></div>
-<div class="row" id="find"><input type="search" id="q" data-ph="q" data-al="q"><button class="icon" id="prev" data-al="prev"><svg><use href="#i-up"/></svg></button><button class="icon" id="next" data-al="next"><svg><use href="#i-down"/></svg></button><span id="cnt" role="status"></span><button id="undo" data-t="undo" data-ti="undo_t" hidden></button></div></div>
-<div class="row" id="flags"><label class="ck"><input type="checkbox" id="tc" checked><span data-t="tc"></span></label><label class="ck"><input type="checkbox" id="mat"><span data-t="mat"></span></label></div>
-<section id="who"><h3 data-t="who"></h3><div id="wl"></div><p class="note" data-t="who_n"></p></section><section id="prot"><h3 data-t="prot"></h3><p class="note" id="pn"></p><textarea id="pt" data-gramm="false" rows="12" data-al="prot" hidden></textarea><div class="row"><button id="pm" data-t="p_make"></button><button id="pc" data-t="p_copy" hidden></button><button id="pp" data-t="p_play" hidden></button></div></section><div id="out"></div><div id="cut" role="group" data-al="cut" hidden></div></section>
-</main><dialog id="hd" aria-labelledby="hh"><form method="dialog"><h2 id="hh" data-t="help"></h2><button data-t="close"></button></form><div id="hb"></div></dialog><script src="/text.js"></script><script src="/minutes.js"></script><script src="/i18n.js"></script><script>
+</div>
+<div id="run"><div class="row"><button class="pri" id="go"><svg><use href="#i-scan"/></svg><span data-t="go"></span></button><button class="quiet" id="agx" data-t="ag_no" hidden></button></div><p class="err" id="gerr" role="alert" hidden></p></div>
+<div id="wait" class="block" role="status" hidden><p id="wst"></p><progress id="wpr" max="1"></progress><p class="note" data-t="wait_n"></p></div></section>
+
+<div class="seg done" id="rt_" role="tablist" data-al="rt_l"></div>
+<div id="bar" class="done"><audio id="au"></audio><div class="acts_ only-text">
+<button class="pri" id="copy"><svg><use href="#i-copy"/></svg><span data-t="copy"></span></button><button id="txt"><svg><use href="#i-save"/></svg><span data-t="txt"></span></button><button id="srt"><svg><use href="#i-save"/></svg><span data-t="srt"></span></button><button id="undo" data-ti="undo_t" hidden><svg><use href="#i-undo"/></svg><span data-t="undo"></span></button>
+<div id="find"><span id="cnt" role="status"></span><div class="search"><svg><use href="#i-find"/></svg><input type="search" id="q" data-ph="q" data-al="q"></div><button class="icon" id="prev" data-al="prev" data-ti="prev"><svg><use href="#i-up"/></svg></button><button class="icon" id="next" data-al="next" data-ti="next"><svg><use href="#i-down"/></svg></button></div></div></div>
+<div id="ano" class="done"><div class="block" id="anf"><label class="fl"><span data-t="x_type"></span><select id="axt"></select></label><label class="fl"><span data-t="x_who"></span><select id="axk"></select></label><label class="fl"><span data-t="x_lng"></span><select id="axl"></select></label><label class="fl"><span data-t="x_from"></span><input class="tm" id="axf" autocomplete="off"></label><label class="fl"><span data-t="x_to"></span><input class="tm" id="axe" autocomplete="off"></label><button class="quiet" id="axr" data-t="x_reset"></button><button class="quiet" id="axu"><svg><use href="#i-undo"/></svg><span data-t="x_undo"></span></button><label class="ck"><input type="checkbox" role="switch" id="axc"><span id="axcl"></span></label><span class="note" id="ans" role="status"></span></div>
+<div class="seg" id="ant" role="tablist" data-al="rt_an"></div><div id="ang"><div id="anl_"><div id="anl" role="tabpanel"></div>
+<details class="block" id="anx"><summary data-t="x_exp"></summary><p class="note" data-t="x_exp_n"></p><div class="row"><select id="xa" data-al="x_scope"><option value="tab" data-t="x_tab"></option><option value="all" data-t="x_full"></option></select><label class="ck"><input type="checkbox" role="switch" id="xn"><span data-t="x_names"></span></label><label class="ck"><input type="checkbox" role="switch" id="xq"><span data-t="x_noq"></span></label></div><div class="row"><button id="xc"><svg><use href="#i-copy"/></svg><span data-t="p_copy"></span></button><span class="row" id="xb"><button value="txt">TXT</button><button value="md">Markdown</button><button value="csv">CSV</button><button value="json">JSON</button></span></div><div id="xw" hidden><p class="note" id="xi"></p><textarea id="xp" readonly rows="12" data-al="x_prev"></textarea><button class="pri" id="xs"><svg><use href="#i-save"/></svg><span data-t="x_save"></span></button></div></details></div>
+<aside id="anp" class="block" data-al="e_h" hidden></aside></div></div>
+<div class="block gap done only-text" id="flags"><label class="ck sw"><input type="checkbox" role="switch" id="tc" checked><span><span data-t="tc"></span><span class="note" data-t="tc_n"></span></span></label><label class="ck sw"><input type="checkbox" role="switch" id="mat"><span data-t="mat"></span></label></div>
+<section id="who" class="block done only-text"><h2 data-t="who"></h2><div id="wl"></div><p class="note" data-t="who_n"></p></section>
+<section id="prot" class="block done only-text"><h2 data-t="out_h"></h2><p class="note" data-t="out_n"></p>
+<div class="two ways"><section class="ed" id="sw" aria-labelledby="swh"><h3 id="swh" data-t="way_s"></h3><p class="note" data-t="way_s_n"></p><div id="dlr" hidden></div>
+<label class="ck sw" id="sil"><input type="checkbox" role="switch" id="si" aria-describedby="sin"><span><span data-t="s_imp"></span><span class="note" id="sin"></span></span></label>
+<div class="row go" id="swg"><button class="pri" id="ps"><svg><use href="#i-spark"/></svg><span data-t="s_make"></span></button><span class="note" id="se" role="status"></span></div></section>
+<section class="ed" aria-labelledby="pwh"><h3 id="pwh" data-t="way_p"></h3><p class="note" id="pn"></p><div class="row go"><button id="pm"><svg><use href="#i-list"/></svg><span data-t="p_make"></span></button></div></section></div>
+<div id="sp" hidden><p id="ss" role="status"></p><progress id="sb" max="1"></progress><button class="quiet" id="sx" data-t="s_stop"></button></div><textarea id="pt" data-gramm="false" rows="12" data-al="prot" hidden></textarea><div class="row"><button id="pc" hidden><svg><use href="#i-copy"/></svg><span data-t="p_copy"></span></button><button id="pp" hidden><svg><use href="#i-play"/></svg><span data-t="p_play"></span></button><button class="quiet" id="pb" data-ti="p_prev_t" hidden><svg><use href="#i-undo"/></svg><span data-t="p_prev"></span></button></div></section>
+<div id="out" class="block done only-text"></div><div id="cut" role="group" data-al="cut" hidden></div></section>
+</main><dialog id="hd" aria-labelledby="hh"><form method="dialog"><h2 id="hh" data-t="help"></h2><button><svg><use href="#i-x"/></svg><span data-t="close"></span></button></form><div id="hb"></div></dialog>
+<dialog id="sd" aria-labelledby="sdm"><form method="dialog"><p id="sdm"></p><div class="row"><button value="" data-t="ag_no"></button><button value="1" id="sdy"></button></div></form></dialog>
+<script src="/text.js"></script><script src="/minutes.js"></script><script src="/analysis.js"></script><script src="/i18n.js"></script><script src="/ui.js"></script><script src="/anview.js"></script><script>
 const $=i=>document.getElementById(i),dn=new Intl.DisplayNames(ui,{type:'language'});
 let job,view=[],hits=[],hi=-1,names=[],busy=false,spans=[];
+const enName=c=>{try{return new Intl.DisplayNames('en',{type:'language'}).of(c.split(/[-_]/)[0])}catch{return ''}}; // для запроса к модели саммари
 const lname=c=>{if(c.startsWith('ku-'))return dn.of('ku')+' ('+c.slice(3)+')';try{return dn.of(c)||c}catch{return c}};
 const hue=[210,15,140,280,45,330,180,95];
 const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
-for(let i=2;i<=8;i++)$('spk').add(new Option(i,i));
+choice($('spk'),[1,2,3,4,5,6,7,8].map(i=>[i,i,i==1?T('one'):'']));choice($('asr'),[['tiny','TinyASR'],['parakeet','Parakeet v3']]);
 fetch('/api/langs').then(r=>r.json()).then(l=>{const top=['ru','en','uk','et'];
  for(const c of [...top.filter(x=>l.includes(x)),...l.filter(x=>!top.includes(x)).sort((a,b)=>lname(a).localeCompare(lname(b),ui))])for(const i of ['lang','lang2'])$(i).add(new Option(lname(c),c));
  // язык обычно один и тот же, его помним; число людей и автоопределение каждый раз выбирают заново
- for(const i of ['lang','lang2']){if(localStorage[i]&&l.includes(localStorage[i]))$(i).value=localStorage[i];$(i).onchange=()=>{localStorage[i]=$(i).value;need()}}});
-for(const [c,n,...s] of [['la','lan','lang','lang2'],['sa','san','spk']])$(c).onchange=()=>{$(n).hidden=!$(c).checked;s.forEach(x=>$(x).disabled=$(c).checked);need()};
-$('spk').onchange=()=>need();
+ for(const i of ['lang','lang2']){if(localStorage[i]&&l.includes(localStorage[i]))$(i).value=localStorage[i];$(i).onchange=()=>{localStorage[i]=$(i).value;need();asr()}}asr()});
+for(const [c,n,...s] of [['la','lan','lang','lang2'],['sa','san','spk']])$(c).onchange=()=>{$(n).hidden=!$(c).checked;s.forEach(x=>$(x).disabled=$(c).checked);need();asr()};
+const spkn=()=>$('spkl').textContent=$('spk').value==1?T('one'):T('spk');$('spk').onchange=()=>{spkn();need()};
+// модель распознавания: выбор помним для каждого языка отдельно, для русского, украинского и английского сразу стоит Parakeet
+let para=[],voices=[];const TESTED=['ru','uk','en'];
+const picks=()=>$('la').checked||!$('lang').value?[]:[...new Set([$('lang').value,$('lang2').value].filter(Boolean))];
+const asrKey=()=>'asr:'+(picks().join()||'auto');
+function asr(){const l=picks(),yes=l.filter(x=>para.includes(x)),no=l.filter(x=>!para.includes(x)),good=yes.some(x=>TESTED.includes(x))?'parakeet':'tiny',s=$('asr');$('asb').hidden=!para.length||!l.length&&!$('la').checked;
+ s.disabled=l.length>0&&!yes.length;s.value=s.disabled?'tiny':localStorage[asrKey()]||good;if(!s.value)s.value=good;
+ for(const o of s.options)o.textContent=MODEL[o.value]+(good==o.value&&l.length?T('best'):'');
+ $('asn').textContent=!l.length?T('as_auto'):s.disabled?T('as_no'):no.length?T('as_mix',yes.map(lname).join(', '),no.map(lname).join(', ')):T(good=='parakeet'?'as_best':'as_other')}
+$('asr').onchange=()=>localStorage[asrKey()]=$('asr').value;
+const MODEL={tiny:'TinyASR',parakeet:'Parakeet v3',giga:'GigaAM v2',eres2net:'ERes2Net',campplus:'CAM++',resnet34:'ResNet34',voxlock:'VoxLock',tiger:'TIGER',mossformer2:'MossFormer2','gemma-4-e2b':'Gemma 4 E2B','qwen3.5-4b':'Qwen3.5 4B','minicpm5-2b':'MiniCPM5-2B',self:''};
+MODEL.self=T('km_same');
+const voice=()=>voices.includes(localStorage.emb)?localStorage.emb:voices[0]||'eres2net';
+// чем разделять голоса, которые накладываются
+let seps=[];const sep=()=>seps.includes(localStorage.sep)?localStorage.sep:seps[0]||'';
+function voxn(){$('vxb').hidden=$('osb').hidden=!seps.length;$('vxs').value=sep();$('vxsl').hidden=seps.length<2}
+// модели для саммари: кто пишет и кто проверяет; self - проверяет та же, что пишет
+let writers=[],checkers=[];
+const writer=()=>writers.includes(localStorage.writer)?localStorage.writer:writers[0],checker=()=>checkers.includes(localStorage.checker)?localStorage.checker:checkers[0];
+// секунд работы на минуту разговора: [прочитать и написать, проверить]. Замер на 5 минутах, Ryzen 7 9700X; slow - во сколько раз этот компьютер медленнее, узнаём после каждого саммари
+const RATE={'gemma-4-e2b':[3.2,1],'qwen3.5-4b':[8.4,10.4],'minicpm5-2b':[1.8,1]};
+const cost=(w,k,sec)=>(RATE[w][0]+RATE[k=='self'?w:k][1])*sec/60*(+localStorage.slow||1);
+const mins=s=>s<60?T('t_min1'):T('t_min',Math.round(s/60));
+const hours=()=>writers.length&&document.querySelectorAll('[data-w]').forEach(e=>e.textContent=T('t_hour',mins(cost(e.dataset.w||writer(),e.dataset.k||checker(),3600))));
+// строка: выбор, название, коротко зачем, версия. Подробные описания всех моделей раскрываются под списком
+const picker=(id,all,now,key,pre='vm_')=>{const f=$(id);f.replaceChildren(...all.map(v=>{const l=el('label','pick'),i=el('input','',{type:'radio',name:id,value:v,checked:v==now,onchange:()=>{localStorage[key]=v;hours();voxn()}}),b=el('b','',{textContent:MODEL[v]}),n=el('span','note nt',{textContent:T('ms_'+v)});
+ if(v==all[0])b.append(el('em','',{textContent:T('vm_def')}));
+ if(id=='wm'||id=='km'){const h=el('span','');h.dataset.w=id=='wm'?v:'';h.dataset.k=id=='km'?v:'self';n.append('. ',h)}l.append(i,b,n,ver(v));return l}));
+ f.parentElement.querySelector('.bulk')?.remove();const d=el('details','bulk'),t=el('dl','full');for(const v of all)t.append(el('dt','',{textContent:MODEL[v]}),el('dd','',{textContent:T(pre+v)}));d.append(el('summary','',{textContent:T('more')}),t);f.after(d)};
+const asrRows=()=>$('am').replaceChildren(...['tiny',...(para.length?['parakeet']:[])].map(v=>{const l=el('div','pick');l.append(el('b','',{textContent:MODEL[v]}),el('span','note nt',{textContent:T('ms_'+v)}),ver(v));return l}));
+const sumPick=()=>{picker('wm',writers,writer(),'writer');picker('km',checkers,checker(),'checker','km_');hours()},sepPick=()=>picker('os',seps,sep(),'sep');
+$('vxs').onchange=()=>{localStorage.sep=$('vxs').value;sepPick()};
+const loadModels=()=>fetch('/api/models').then(r=>r.json()).then(m=>{para=m.parakeet;voices=m.voices;seps=m.seps;voxn();writers=m.writers;checkers=['self',...m.checkers];asr();
+ asrRows();picker('vm',voices,voice(),'emb');sepPick();$('vxs').replaceChildren(...seps.map(v=>new Option(MODEL[v],v)));voxn();$('sms').hidden=!writers.length;sumPick()}).catch(()=>{});
+const models=loadModels();
 // без выбранных языка и числа людей не начинаем; say - показать, чего не хватает
 function need(say){const l=!$('la').checked&&!$('lang').value,s=!$('sa').checked&&!$('spk').value;
- if(say&&(l||s)){fail(T(l&&s?'need_ls':l?'need_l':'need_s'));$(l?'lang':'spk').focus()}else if(!busy&&needed&&!l&&!s)$('status').hidden=true;
- return needed=l||s}
-let needed=false;
-function lock(b){busy=b;$('drop').classList.toggle('off',b);$('file').disabled=$('rec').disabled=$('ui').disabled=b}
+ if(say&&(l||s)){oops(T(l&&s?'need_ls':l?'need_l':'need_s'));$(l?'lang':'spk').focus()}else if(!l&&!s)oops();
+ return l||s}
+const oops=m=>{$('gerr').hidden=!m;$('gerr').textContent=m||''};
+// сообщения на первой странице: пока идёт запись или загрузка, вторую не начинаем
+function lock(b){busy=b;$('drop').classList.toggle('off',b);$('file').disabled=$('ui').disabled=b;for(const x of $('how').children)x.disabled=b}
 function fail(m){lock(false);$('status').hidden=false;$('prog').hidden=true;$('stage').className='err';$('stage').textContent=m}
-function say(m,p){$('status').hidden=false;$('stage').className='';$('stage').textContent=m;$('prog').hidden=false;p==null?$('prog').removeAttribute('value'):$('prog').value=p}
-function opts(){const d=new FormData();const a=$('lang').value,b=$('lang2').value;d.append('lang',$('la').checked||!a?'auto':b&&b!=a?a+','+b:a);d.append('speakers',$('sa').checked?0:$('spk').value||0);d.append('terms',terms.join('\n'));d.append('vox',!$('vxb').hidden&&$('vx').checked);return d}
+function say(m){$('status').hidden=false;$('stage').className='';$('stage').textContent=m;$('prog').hidden=false;$('prog').removeAttribute('value')}
+function opts(){const d=new FormData();const a=$('lang').value,b=$('lang2').value;d.append('lang',$('la').checked||!a?'auto':b&&b!=a?a+','+b:a);d.append('speakers',$('sa').checked?0:$('spk').value||0);d.append('terms',terms.join('\n'));d.append('vox',$('vx').checked?sep():'');d.append('asr',$('asb').hidden?'tiny':$('asr').value);d.append('emb',voice());return d}
+// файл или запись сохранены: открываем их страницу, если человек не ушёл в другой раздел
+function added(id){lock(false);$('status').hidden=true;view_()=='new'?location.hash=id:view_()=='arch'&&list()}
 async function send(f){
- if(!f||busy)return;if(view_()!='new')location.hash='';if(need(true))return;takeTerm();
- lock(true);say(T('up',f.name));
- const d=opts();d.append('file',f);
- try{const r=await fetch('/api/jobs',{method:'POST',body:d}),j=await r.json();if(!r.ok)throw Error(T(j.detail));await watch(j.id)}
- catch(e){fail(e instanceof TypeError?T('off'):e.message)}
+ if(!f||busy)return;if(view_()!='new')location.hash='';
+ lock(true);say(T('up',f.name));const d=new FormData();d.append('file',f);
+ try{added((await api('/api/jobs',{method:'POST',body:d})).id)}catch(e){fail(e instanceof TypeError?T('off'):e.message)}
 }
-// готовая расшифровка уже в архиве: открываем её, если человек не ушёл в другой раздел
-function done(j){if(view_()=='new'){$('status').hidden=true;location.hash=j.id}
- else{say('',1);$('prog').hidden=true;$('stage').replaceChildren(T('ready'),el('a','',{href:'#'+j.id,textContent:j.title}));if(view_()=='arch')list()}}
-async function watch(id){sessionStorage.job=id;
- for(;;){const r=await fetch('/api/jobs/'+id);if(!r.ok)throw Error(T('lost'));const j=await r.json();
-  if(j.stage=='error'){delete sessionStorage.job;return fail(T(j.error)+(j.kept?T('kept',j.kept):''))}
-  if(j.stage=='done'){lock(false);delete sessionStorage.job;return done(j)}
-  if(j.stage=='work'){const a=j.p_asr,b=j.p_diar;say(T(a<1?'s_asr':b==null?'s_text':'s_diar'),b==null?a:a*.2+b*.8)}
-  else say(T({queued:'queued',decode:'decode',lang:'s_lang'}[j.stage]));
-  await new Promise(r=>setTimeout(r,400))}
-}
+const share=j=>j.p_sep??(j.p_diar==null?j.p_asr:j.p_asr*.2+j.p_diar*.8);
+const going=j=>j.stage&&!['new','done','error'].includes(j.stage);
+// страница записи, у которой ещё нет текста
+let again=false,formFor='';
+function openNew(j){flush();anReset();job={...j,names:[],turns:[],speakers:0,lang:'',models:[]};head(j);$('meta').textContent=[when(j.created),j.duration?fmt(j.duration):'',T('file',j.source)].filter(Boolean).join(' · ');
+ mode(true,false);if(formFor!=j.id){formFor=j.id;for(const c of ['la','sa'])if($(c).checked){$(c).checked=false;$(c).onchange()}$('spk').value='';spkn();$('vx').checked=false;asr()}
+ oops(j.error?T(j.error):'');if(going(j))follow(j.id);else tracks(j.id,j.tracks)}
+// on - показать настройки вместо текста, ag - повторное распознавание готовой записи
+function mode(on,ag){again=ag;$('res').dataset.s=on?'new':'';$('agh').hidden=$('agx').hidden=!ag;$('nwn').hidden=ag;busyPage(false);on?$('cfg').append($('set')):$('out').before($('set'));$('set').open=on&&localStorage.set=='1';tracks()}
+function busyPage(b){$('cfg').hidden=$('run').hidden=b;$('nwn').hidden=b||again;$('wait').hidden=!b;document.body.classList.toggle('busy',b);$('del').disabled=b}
+// у созвона две дорожки. Без номера - отпустить файлы: пока плеер их держит, сервер не может их заменить
+function tracks(id,n=1){$('tr').querySelectorAll('audio').forEach(a=>{a.pause();a.removeAttribute('src');a.load()});
+ $('tr').replaceChildren(...(id?[...Array(n).keys()]:[]).map(k=>{const l=el('div','trk',{textContent:n>1?T(k?'tr_sys':'tr_mic'):''}),a=el('audio','',{preload:'metadata',src:`/api/archive/${id}/audio?track=${k}`,ontimeupdate:ping,onerror:()=>{if(a.hasAttribute('src'))l.remove()},
+  onplay:()=>$('tr').querySelectorAll('audio').forEach(x=>x!=a&&x.pause())});l.append(a);player(a);return l}))}
+let fn=0;
+async function follow(id){const n=++fn;busyPage(true);tracks();
+ for(;;){let j;try{j=await api('/api/jobs/'+id)}catch(e){if(n==fn&&job?.id==id){busyPage(false);oops(e instanceof TypeError?T('off'):e.message)}return}
+  if(n!=fn||location.hash.slice(1)!=id)return;
+  if(!going(j)){await flush();return route()}
+  $('wst').textContent=j.stage=='work'?T(j.p_sep!=null?'s_sep':j.p_asr<1?'s_asr':j.p_diar==null?'s_text':'s_diar'):T({queued:'queued',decode:'decode',lang:'s_lang'}[j.stage]);
+  j.stage=='work'?$('wpr').value=share(j):$('wpr').removeAttribute('value');await new Promise(r=>setTimeout(r,400))}}
+$('go').onclick=async()=>{if(need(true))return;takeTerm();const id=job.id,ag=again;$('go').disabled=true;tracks();await flush();
+ try{const r=await api(ag?`/api/archive/${id}/again`:`/api/jobs/${id}/start`,{method:'POST',body:opts()});if(ag)location.hash=r.id;else follow(id)}
+ catch(e){oops(e instanceof TypeError?T('off'):e.message);tracks(id,job.tracks)}$('go').disabled=false};
+const overs=j=>j.turns.reduce((n,t)=>n+(t.over?.length||0),0),split_=j=>j.models?.some(m=>seps.includes(m));
+$('ag').onclick=()=>{const j=job,l=langs(j),n=used().length;$('au').pause();anTab('text');mode(true,true);tracks(j.id);oops();formFor='';
+ for(const c of ['la','sa'])if($(c).checked){$(c).checked=false;$(c).onchange()}
+ if([...$('lang').options].some(o=>o.value==l[0]))$('lang').value=l[0];$('lang2').value=l[1]||'';if(n<=8)$('spk').value=n;spkn();
+ $('vx').checked=seps.length>0&&(overs(j)>0||split_(j));asr();$('setup').scrollIntoView({block:'start'})};
+$('agx').onclick=()=>{mode(false,false);scrollTo(0,0)};
+$('sndc').onclick=async()=>{await navigator.clipboard.writeText(job.path);flash($('sndc'),'snd_c')};
+async function sound(j){$('snd').hidden=!j.path;$('sndp').textContent=j.path||'';$('sndo').textContent='';await models;if(job==j){const n=overs(j);$('sndo').textContent=n&&seps.length&&!split_(j)?T('snd_o',n,MODEL[sep()]):''}}
+// mic - встреча в комнате, один микрофон. sys - созвон: микрофон и звук компьютера отдельно, голоса из колонок потом вычитает app/aec.py.
+// Обработка браузера на созвоне выключена: плавающая громкость и чужое эхоподавление мешают вычитанию
 // запись с микрофона: куски уходят на диск каждые 3 секунды, копия остаётся в памяти на случай сбоя
 const api=async(u,o)=>{const r=await fetch(u,o),j=await r.json();if(!r.ok)throw Error(T(j.detail));return j};
 let mr=null;
-$('rec').onclick=async()=>{
- if(busy||need(true))return;takeTerm();lock(true);$('status').hidden=true;const sys=$('sys').checked;let st;
- try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:sys,noiseSuppression:false,autoGainControl:true}})}
+$('how').onclick=async e=>{
+ const how=e.target.closest('button')?.value;if(!how||busy)return;
+ lock(true);$('status').hidden=true;const sys=how=='sys';$('rh').textContent=T('how_'+how);levels();let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:!sys}})}
  catch(e){return fail(e.name=='NotAllowedError'?T('m_deny'):e.name=='NotFoundError'?T('m_none'):T('m_err',e.message))}
  let r;try{r=await api(`/api/rec?ui=${ui}&system=${sys}`,{method:'POST'})}catch(e){st.getTracks().forEach(t=>t.stop());return fail(e instanceof TypeError?T('off'):T('r_err',e.message))}
  const all=[],type='audio/webm;codecs=opus';let bad=false,chain=Promise.resolve(),m0=0,sl=null,se=r.sys_error;
@@ -155,37 +200,41 @@ $('rec').onclick=async()=>{
  const put=(id,b,x='')=>api(`/api/rec/${id}?t0=${m0}${x}`,{method:'PUT',body:b}).then(a=>{sl=a.sys;se=a.sys_error});
  mr.ondataavailable=e=>{if(!e.data.size)return;all.push(e.data);chain=chain.then(()=>bad||put(r.id,e.data)).catch(()=>{bad=true;$('rn').textContent=T('m_disk')})};
  const ac=new AudioContext(),an=ac.createAnalyser(),buf=new Float32Array(an.fftSize),t0=Date.now();let heard=t0;ac.createMediaStreamSource(st).connect(an);
- const tick=setInterval(()=>{an.getFloatTimeDomainData(buf);const v=Math.sqrt(buf.reduce((a,x)=>a+x*x,0)/buf.length);$('lvl').value=Math.min(1,Math.sqrt(v)*1.6);
+ const tick=setInterval(()=>{an.getFloatTimeDomainData(buf);const v=Math.sqrt(buf.reduce((a,x)=>a+x*x,0)/buf.length);levels($('lvl').value=Math.min(1,Math.sqrt(v)*1.6));
   if(v>.002)heard=Date.now();$('rt').textContent=fmt((Date.now()-t0)/1000);
   if(!bad)$('rn').textContent=(Date.now()-heard>(sys?30000:6000)?T('m_quiet',st.getAudioTracks()[0].label||'?'):T('m_save',r.name))+(!sys?'':'. '+(se?T('y_err',T(se)):T(sl>.0003?'y_on':'y_off')))},100);
  mr.onstop=async()=>{
-  clearInterval(tick);ac.close();st.getTracks().forEach(t=>t.stop());mr=null;$('recp').hidden=true;$('mic').hidden=false;$('quit').disabled=false;document.body.classList.remove('recing');say(T('r_saving'));const blob=new Blob(all,{type});
+  clearInterval(tick);ac.close();st.getTracks().forEach(t=>t.stop());mr=null;$('recp').hidden=true;$('add').hidden=false;$('quit').disabled=false;document.body.classList.remove('recing');say(T('r_saving'));const blob=new Blob(all,{type});
   try{await chain;if(bad)await put(r.id,blob,'&reset=true').catch(async e=>{if(e instanceof TypeError)throw e;r=await api('/api/rec?ui='+ui,{method:'POST'});await put(r.id,blob)});
-   const j=await api(`/api/rec/${r.id}/done`,{method:'POST',body:opts()});await watch(j.id)}
+   added((await api(`/api/rec/${r.id}/done`,{method:'POST'})).id)}
   catch(e){if(e instanceof TypeError){save(blob,'.webm',r.name);fail(T('r_dl'))}else fail(e.message)}};
  st.getAudioTracks()[0].onended=()=>mr?.state=='recording'&&mr.stop(); // микрофон отключили
- document.body.classList.add('recing');$('mic').hidden=true;$('recp').hidden=false;$('quit').disabled=true;mr.start(3000);$('stop').focus()};
+ document.body.classList.add('recing');$('add').hidden=true;$('recp').hidden=false;appear($('recp'));$('quit').disabled=true;mr.start(3000);$('stop').focus()};
 $('stop').onclick=()=>mr?.state=='recording'&&mr.stop();
 addEventListener('beforeunload',e=>{if(mr)e.preventDefault()});
-$('sys').checked=localStorage.sys=='1';$('sys').onchange=()=>localStorage.sys=$('sys').checked?'1':'';
-$('vx').checked=localStorage.vox=='1';$('vx').onchange=()=>localStorage.vox=$('vx').checked?'1':'';api('/api/vox').then(v=>$('vxb').hidden=!v).catch(()=>{});
 const nm=k=>names[k]?.trim()||T('speaker',k+1);
-const col=k=>`light-dark(hsl(${hue[k%8]} 75% 32%),hsl(${hue[k%8]} 75% 72%))`;
+const col=k=>`light-dark(hsl(${hue[k%8]} 52% 34%),hsl(${hue[k%8]} 58% 74%))`;
 const used=()=>[...new Set(job.turns.map(t=>t.speaker))].sort((a,b)=>a-b);
+// люди из настроек: подсказки в полях имён
+const ppl=()=>$('ppd').replaceChildren(...[...new Set($('ppl').value.split('\n').map(x=>x.trim()).filter(Boolean))].map(x=>new Option(x,x)));
+$('ppl').value=localStorage.people||'';ppl();$('ppl').oninput=()=>{localStorage.people=$('ppl').value;ppl()};
 function people(){$('who').hidden=job.speakers<2;$('wl').replaceChildren(...used().map(k=>{
  const d=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');d.className='nm';d.style.setProperty('--c',col(k));
- i.id='nm'+k;i.placeholder=T('speaker',k+1);i.value=names[k];i.setAttribute('aria-label',T('name_of',k+1));
+ i.id='nm'+k;i.placeholder=T('speaker',k+1);i.setAttribute('list','ppd');i.value=names[k];i.setAttribute('aria-label',T('name_of',k+1));
  i.oninput=()=>{names[k]=i.value;edit({names});document.querySelectorAll(`.who[data-k="${k}"]`).forEach(w=>w.textContent=nm(k));document.querySelectorAll(`.chg option[value="${k}"]`).forEach(w=>w.textContent=nm(k))};
  i.onchange=draw;b.className='icon';b.append(ic('play'));b.title=T('hear');b.setAttribute('aria-label',T('hear_n',k+1));
  b.onclick=()=>seek(job.turns.filter(t=>t.speaker==k).reduce((a,t)=>t.end-t.start>a.end-a.start?t:a).start);d.append(i,b);return d}))}
-function process(){const r=parseRules(localStorage.rules||'');view=job.turns.map((t,i)=>{let w=applyRules(t.words.map((x,n)=>[x[0],x[1],x[2],x[3],n]),r);if($('mat').checked)w=w.map(x=>[x[0],x[1],mask(x[2]),x[3],x[4]]);return {...t,i,words:w,text:joinWords(w)}}).filter(t=>t.words.length)}
-function show(j){flush();job=j;undo=[];undoing();names=[...j.names];people();$('q').value='';$('res').hidden=false;$('title').value=j.title;$('comment').value=j.comment;$('sv').textContent='';fit();prot(j.protocol||'');$('pn').textContent=T(langs(j).some(l=>MIN[l.split('-')[0]])?'prot_n':'p_lang');
- $('au').hidden=!j.audio;if(j.audio)$('au').src=`/api/archive/${j.id}/audio`;else $('au').removeAttribute('src');
- meta();
- draw()}
+// реплики так, как их видит человек: с автозаменой и фильтром
+function seen(turns){const r=parseRules(localStorage.rules||'');return turns.map((t,i)=>{let w=applyRules(t.words.map((x,n)=>[x[0],x[1],x[2],x[3],n]),r);if($('mat').checked)w=w.map(x=>[x[0],x[1],mask(x[2]),x[3],x[4]]);return {...t,i,words:w,text:joinWords(w)}}).filter(t=>t.words.length)}
+const process=()=>view=seen(job.turns);
+const head=j=>{if($('res').hidden)appear($('res'));$('res').hidden=false;$('title').value=j.title;$('comment').value=j.comment;$('sv').textContent='';fit()};
+function show(j){flush();job=j;undo=[];undoing();names=[...j.names];mode(false,false);people();$('q').value='';head(j);prot(j.protocol||'');$('pn').textContent=T(langs(j).some(l=>MIN[l.split('-')[0]])?'prot_n':'p_lang');
+ anReset();$('au').hidden=!j.audio;if(j.audio)$('au').src=`/api/archive/${j.id}/audio`;else $('au').removeAttribute('src');
+ meta();sound(j);
+ draw();sumWatch(j.id)}
 const langs=j=>j.lang.split(',');
-function meta(){const j=job,v=used().length;$('meta').textContent=[when(j.created),fmt(j.duration),langs(j).map(lname).join(' + ')+(j.lang_p?T('detected'):''),v>1?T('voices',v):'',T('file',j.source)].filter(Boolean).join(' · ')+(j.warn?'. '+j.warn.split(' ').map(x=>T(x)).join(' '):'')}
-const when=t=>new Date(t*1000).toLocaleString(ui=='en'?'en-GB':ui,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function meta(){const j=job,v=used().length;$('meta').textContent=[when(j.created),fmt(j.duration),langs(j).map(lname).join(' + ')+(j.lang_p?T('detected'):''),v>1?T('voices',v):'',j.models?.length?T('models',j.models.map(m=>MODEL[m]||m).join(' + ')):'',T('file',j.source)].filter(Boolean).join(' · ')+(j.warn?'. '+j.warn.split(' ').map(x=>T(x)).join(' '):'')}
+const when=(t,l=ui)=>new Date(t*1000).toLocaleString(l=='en'?'en-GB':l,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const fit=()=>{const c=$('comment');c.style.height='auto';c.style.height=c.scrollHeight+2+'px'};
 // правки названия, комментария и имён сохраняются сами через полсекунды
 let pend=null,pt;
@@ -196,23 +245,41 @@ async function flush(){clearTimeout(pt);if(!pend)return;const {id,...b}=pend;pen
 addEventListener('pagehide',flush);
 $('title').oninput=()=>edit({title:$('title').value});$('title').onchange=()=>{if(!$('title').value.trim()){$('title').value=T('untitled');edit({title:T('untitled')})}};
 $('comment').oninput=()=>{edit({comment:$('comment').value});fit()};
-$('del').onclick=async()=>{if(!confirm(T('del_q',job.title)))return;const id=job.id;pend=null;clearTimeout(pt);$('au').removeAttribute('src');$('au').load();
+$('del').onclick=async()=>{const id=job.id;if(!await sure(T('del_q',job.title),'yes_del')||job?.id!=id)return;pend=null;clearTimeout(pt);$('au').removeAttribute('src');$('au').load();tracks();
  try{await api('/api/archive/'+id,{method:'DELETE'});job=null;location.hash='archive'}catch(e){$('sv').className='err';$('sv').textContent=T('e_del',e.message)}};
-let lt,ln=0;
-async function list(){const q=$('aq').value.trim(),n=++ln;let a;
- try{a=await api('/api/archive?q='+encodeURIComponent(q))}catch(e){$('an').textContent=e instanceof TypeError?T('off'):e.message;return}
- if(n!=ln)return;const ws=norm(q).split(/\s+/).filter(Boolean);
- $('an').textContent=a.length?(q?T('found',a.length):N(a.length,'rec')):q?T('a_none'):T('a_empty');
- $('al').replaceChildren(...a.map(m=>{const li=el('li',''),x=el('a','',{href:'#'+m.id}),t=el('time','',{textContent:when(m.created)+' · '+fmt(m.duration)});
-  const add=(tag,c,s)=>{if(!s)return;const e=el(tag,c);light(e,s,ws);x.append(e)};add('b','',m.title);x.append(t);add('span','',m.comment);add('span','',m.names.join(', '));add('span','sn',m.snippet);li.append(x);return li}))}
+let lt,lw,ln=0,shown='';
+// архив, а на первой странице только то, что ещё не распознано; пока что-то распознаётся, список обновляется сам
+async function list(){const home=view_()=='new',q=home?'':$('aq').value.trim(),n=++ln;clearTimeout(lw);let a;
+ try{a=await api('/api/archive?q='+encodeURIComponent(q))}catch(e){if(!home)$('an').textContent=e instanceof TypeError?T('off'):e.message;return}
+ if(n!=ln||home!=(view_()=='new'))return;const ws=norm(q).split(/\s+/).filter(Boolean);
+ if(a.some(going))lw=setTimeout(()=>['new','arch'].includes(view_())&&list(),1500);
+ if(home){a=a.filter(m=>m.stage);$('todo').hidden=!a.length}else $('an').textContent=a.length?(q?T('found',a.length):N(a.length,'rec')):q?T('a_none'):T('a_empty');
+ const now=home+q+JSON.stringify(a);if(now==shown||document.querySelector('.ren'))return;shown=now;const box=$(home?'tdl':'al'),was=new Map([...box.children].map(l=>[l.id_,l])),l=a.map(m=>{const k=JSON.stringify([q,m,0],(n,v)=>/^p_/.test(n)?0:v),o=was.get(m.id);if(o?.key==k){if(m.stage)o.querySelector('em').textContent=stT(m);return o}return Object.assign(item(m,ws),{id_:m.id,key:k})});
+ if(l.length!=box.children.length||l.some((x,i)=>x!=box.children[i]))box.replaceChildren(...l)}
+const stT=m=>going(m)?T(m.p_sep!=null?'s_sep':'st_work')+(m.stage=='work'?': '+Math.round(share(m)*100)+'%':''):T(m.error?'st_err':'st_new');
+function item(m,ws){const li=el('li',''),x=el('a','',{href:'#'+m.id}),t=el('time','',{textContent:when(m.created)+(m.duration?' · '+fmt(m.duration):'')});
+ const add=(tag,c,s)=>{if(!s)return;const e=el(tag,c);light(e,s,ws);x.append(e)};add('b','',m.title);x.append(t);
+ if(m.stage)x.append(el('em',m.error?'err':'',{textContent:stT(m)}));
+ add('span','',m.comment);add('span','',m.names.join(', '));add('span','sn',m.snippet);
+ const b=(i,c,k,f)=>{const e=el('button','icon '+c,{title:T(k),onclick:f,disabled:c=='red'&&!!going(m)});e.setAttribute('aria-label',T(k)+': '+m.title);e.append(ic(i));return e},w=el('div','acts'),
+  bad=(k,e)=>{li.querySelector(':scope>.err')?.remove();const p=el('p','err',{textContent:k?T(k,e instanceof TypeError?T('off'):e.message):e.message});p.setAttribute('role','alert');li.append(p)};
+ w.append(b('pen','','rename',()=>rename(li,m,bad)),b('bin','red','del',async()=>{if(!await sure(T('del_q',m.title),'yes_del'))return;
+  try{await api('/api/archive/'+m.id,{method:'DELETE'});if(job?.id==m.id)job=null;list()}catch(e){bad('e_del',e)}}));
+ const g=el('span','badge'),n=ic('right');g.append(ic(m.stage?'wave':'text'));n.classList.add('go');li.append(g,x,w,n);return li}
+// название меняется прямо в списке: Enter сохраняет, Esc отменяет
+function rename(li,m,bad){const old=[...li.childNodes],f=el('form','ren'),i=el('input','',{value:m.title,maxLength:300}),back=()=>{li.replaceChildren(...old);li.querySelector('button').focus()};i.setAttribute('aria-label',T('title'));
+ f.append(i,el('button','pri',{textContent:T('save')}),el('button','quiet',{type:'button',textContent:T('ag_no'),onclick:back}));
+ f.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();if(!t||t==m.title)return back();
+  try{await api('/api/archive/'+m.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:t})});back();shown='';list()}catch(x){back();bad('e_save',x)}};
+ f.onkeydown=e=>{if(e.key=='Escape')back()};li.replaceChildren(f);i.focus();i.select()}
 function light(e,s,ws){const n=norm(s);let i=0;while(i<s.length){let a=-1,w='';for(const x of ws){const k=n.indexOf(x,i);if(k>=0&&(a<0||k<a)){a=k;w=x}}if(a<0)break;e.append(s.slice(i,a),el('mark','',{textContent:s.slice(a,a+w.length)}));i=a+w.length}e.append(s.slice(i))}
 $('aq').oninput=()=>{clearTimeout(lt);lt=setTimeout(list,200)};
-// разделы: # - новая запись, #archive - архив, #номер - запись
-const view_=()=>{const h=location.hash.slice(1);return !h?'new':h=='archive'?'arch':'rec'};
-async function route(){const v=view_();document.body.dataset.v=v;v=='rec'?$('out').before($('set')):$('src').before($('set'));$('set').open=v=='new'&&localStorage.set!='0';$('au').pause();await flush();
- for(const [i,k] of [['vn','new'],['va','arch']])v==k?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
- if(v=='arch')list();if(v!='rec')return;const id=location.hash.slice(1);$('res').hidden=true;
- try{const j=await api('/api/jobs/'+id);if(location.hash.slice(1)!=id)return;if(j.stage!='done')throw Error(T('not_ready'));show(j);
+// разделы: # - новая запись, #archive - архив, #settings - настройки, #about - о программе, #номер - запись
+const view_=()=>{const h=location.hash.slice(1);return !h?'new':h=='archive'?'arch':h=='settings'||h=='about'?'prefs':'rec'};
+async function route(){const v=view_(),was=document.body.dataset.v;document.body.dataset.v=v;if(v!='rec'&&v!=was)appear($({new:'src',arch:'arch',prefs:'prefs'}[v]));if(v=='prefs'){const a=location.hash=='#about';$('pa_').hidden=!a;$('pg_').hidden=a;$('pg').setAttribute('aria-selected',!a);$('pa').setAttribute('aria-selected',a);if(was==v)appear($(a?'pa_':'pg_'));versions()}fn++;tracks();$('au').pause();await flush();
+ for(const [i,k] of [['vn','new'],['va',v=='rec'?'rec':'arch'],['vs','prefs']])v==k?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');
+ if(v=='arch'||v=='new')list();if(v!='rec')return;const id=location.hash.slice(1);$('res').hidden=true;
+ try{const j=await api('/api/jobs/'+id);if(location.hash.slice(1)!=id)return;if(j.stage!='done'){openNew(j);scrollTo(0,0);return}show(j);
   const q=$('aq').value.trim();if(q){$('q').value=q;search();if(!hits.length){$('q').value=q.split(/\s+/)[0];search()}if(hits.length)go(1);else{$('q').value='';search()}}else scrollTo(0,0)}
  catch(e){if(location.hash.slice(1)==id){job=null;location.hash='archive';setTimeout(()=>$('an').textContent=e instanceof TypeError?T('off'):e.message,400)}}}
 addEventListener('hashchange',route);
@@ -228,7 +295,7 @@ function draw(){process();const o=$('out');o.replaceChildren();spans=[];let last
   const c=el('label','chg',{title:T('chg')}),m=el('select','');m.dataset.i=t.i;m.setAttribute('aria-label',T('chg'));used().forEach(k=>m.add(new Option(nm(k),k)));m.add(new Option(T('chg_new'),-1));m.value=t.speaker;m.onchange=()=>assign(t.i,+m.value);c.append(ic('who'),m);
   const r=el('div','side');r.append(c,a);d.append(p,r);
   if(t.over){const v=el('div','over');v.append(T('over'));for(const s of t.over)v.append(el('button','',{textContent:fmt(s),title:T('over_t'),onclick:()=>seek(Math.max(0,s-1))}));d.append(v)}
-  o.append(d)}search()}
+  o.append(d)}search();anStale()}
 let undo=[];
 const undoing=()=>$('undo').hidden=!undo.length;
 const cutsOf=()=>job.turns.map(t=>[t.speaker,t.words.length,t.cut?1:0]);
@@ -255,10 +322,12 @@ function picked(){const s=getSelection();if(!job||s.isCollapsed||!s.rangeCount||
   const z=document.createRange();z.selectNodeContents(q);if(r.compareBoundaryPoints(Range.START_TO_END,z)<=0||r.compareBoundaryPoints(Range.END_TO_START,z)>=0)continue;
   const [i,a,b]=q.at,x=m.get(i);x?x[2]=b:m.set(i,[i,a,b])}
  return [...m.values()]}
-function ask(){const x=picked();if(!x.length)return shut();
+// выделенное можно найти во всей записи
+function seek_(){const s=getSelection(),t=String(s).replace(/\s+/g,' ').trim(),x=picked();return job&&t.length>1&&t.length<=80&&(x.length||$('ano').contains(s.anchorNode)&&$('ano').contains(s.focusNode))?el('button','',{textContent:T('w_sel'),onclick:()=>{shut();s.removeAllRanges();findText(t)}}):null}
+function ask(){const x=picked(),fs=seek_();if(!x.length&&!fs)return shut();
  const c=$('cut'),h=el('p','',{textContent:T('cut')}),r=el('div','row'),go=k=>()=>{shut();getSelection().removeAllRanges();give(x,k)};
  for(const k of used()){const b=el('button','',{textContent:nm(k),onclick:go(k)});b.style.color=col(k);r.append(b)}
- r.append(el('button','',{textContent:T('chg_new'),onclick:go(-1)}));c.replaceChildren(h,r);c.hidden=false;
+ r.append(el('button','',{textContent:T('chg_new'),onclick:go(-1)}));if(x.length){if(fs)r.append(fs);c.replaceChildren(h,r)}else c.replaceChildren(fs);c.hidden=false;
  const g=[...getSelection().getRangeAt(0).getClientRects()].at(-1),o=c.offsetParent?.getBoundingClientRect()||{left:0,top:0};
  const fits=g.bottom+8+c.offsetHeight<innerHeight;
  c.style.left=Math.max(12,Math.min(g.left,document.documentElement.clientWidth-c.offsetWidth-12))-o.left+'px';
@@ -268,16 +337,62 @@ for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>{down=false;
 document.addEventListener('selectionchange',()=>{clearTimeout(ct);if(!down)ct=setTimeout(ask,300)});
 $('cut').onpointerdown=e=>e.preventDefault();addEventListener('keydown',e=>{if(e.key=='Escape')shut()});addEventListener('hashchange',shut);
 // протокол: обычный текст, его правят руками; хранится в архиве вместе с записью
-function prot(x){$('pt').value=x;$('pt').hidden=$('pc').hidden=$('pp').hidden=!x}
-function setProt(x){prot(x);edit({protocol:x})}
+function prot(x){$('pt').value=x;$('pt').hidden=$('pc').hidden=$('pp').hidden=!x;$('pb').hidden=!job.prev||job.prev==x;if(writers.length)sumCost()}
+// keep - прежний текст остаётся в архиве, его возвращает кнопка
+function setProt(x,keep){if(keep&&$('pt').value)job.prev=$('pt').value;prot(x);edit({protocol:x,...(keep?{keep:true}:{})})}
+$('pb').onclick=async()=>{await flush();setProt(job.prev,true)};
 const pline=s=>`- [${fmt(s.start)}] ${job.speakers>1?nm(s.speaker)+': ':''}${s.text}`;
-const phead=()=>{const w=[...new Set(names.map(x=>x.trim()).filter(Boolean))];return [job.title,when(job.created)+' · '+fmt(job.duration),w.length?T('p_who',w.join(', ')):''].filter(Boolean).join('\n')};
-function mark(t,b){const h=T('p_mark')+':',l=pline(t);let x=$('pt').value.trimEnd()||phead();if(!x.split('\n').includes(l))setProt(x+(x.split('\n').includes(h)?'\n':'\n\n'+h+'\n')+l);
- b.replaceChildren('✓');setTimeout(()=>b.replaceChildren(ic('plus')),1200)}
-$('pm').onclick=()=>{if($('pt').value.trim()&&!confirm(T('p_q')))return;const ms=langs(job).map(l=>findMinutes(view,l)).filter(Boolean),m=ms.length&&ms.reduce((a,b)=>{for(const k of ['deals','asks'])a[k]=[...a[k],...b[k].filter(x=>!a[k].some(y=>y.start==x.start&&y.text==x.text))].sort((x,y)=>x.start-y.start);return a},{deals:[],asks:[]}),f=(k,a)=>'\n\n'+T(k)+':\n'+(a.map(pline).join('\n')||'- '+T('p_none'));
- setProt(phead()+(m?f('p_deals',m.deals)+f('p_asks',m.asks):''))};
+const phead=(l=ui)=>{const w=[...new Set(names.map(x=>x.trim()).filter(Boolean))];return [job.title,when(job.created,l)+' · '+fmt(job.duration),w.length?TL(l,'p_who',w.join(', ')):''].filter(Boolean).join('\n')};
+// true - добавлено, false - такая строка уже есть или протокол занят саммари
+function mark(t,b){if($('pt').readOnly)return false;const h=T('p_mark')+':',l=pline(t);let x=$('pt').value.trimEnd()||phead();const add=!x.split('\n').includes(l);if(add)setProt(x+(x.split('\n').includes(h)?'\n':'\n\n'+h+'\n')+l);
+ if(b){b.replaceChildren(ic('ok'));setTimeout(()=>b.replaceChildren(ic('plus')),1200)}return add}
+$('pm').onclick=async()=>{const id_=job.id;if($('pt').value.trim()&&!await sure(T('p_q'),'yes_rep')||job?.id!=id_)return;await flush();const ms=langs(job).map(l=>findMinutes(view,l)).filter(Boolean),m=ms.length&&ms.reduce((a,b)=>{for(const k of ['deals','asks'])a[k]=[...a[k],...b[k].filter(x=>!a[k].some(y=>y.start==x.start&&y.text==x.text))].sort((x,y)=>x.start-y.start);return a},{deals:[],asks:[]}),f=(k,a)=>'\n\n'+T(k)+':\n'+(a.map(pline).join('\n')||'- '+T('p_none'));
+ setProt(phead()+(m?f('p_deals',m.deals)+f('p_asks',m.asks):''),true)};
 $('pt').oninput=()=>edit({protocol:$('pt').value});
-$('pc').onclick=async()=>{await navigator.clipboard.writeText($('pt').value);$('pc').textContent=T('copied');setTimeout(()=>$('pc').textContent=T('p_copy'),1500)};
+// саммари: считает сервер, страница следит за ходом; вкладку можно закрыть, текст всё равно сохранится в архиве
+let sid,pair=[];
+const left=s=>s==null?'':' · '+(s<60?T('left_s'):T('left_m',Math.ceil(s/60)));
+// «Важный разговор» - та же настройка, что выбор модели в «Настройках», только короче; usual помнит, к чему вернуться
+const BEST='qwen3.5-4b';
+function sumCost(){const v=$('pt').value,w=writer(),d=job.duration;lab($('ps')).textContent=T(TX.s_gist.some(x=>v.includes('\n'+x+':'))?'s_again':'s_make');
+ $('se').textContent=T('s_cost',mins(cost(w,checker(),d)));$('sil').hidden=!writers.includes(BEST)||writers.length<2;$('si').checked=w==BEST;
+ const b=mins(cost(BEST,'self',d));$('sin').textContent=T('s_imp_n')+(w!=BEST&&b!=mins(cost(w,checker(),d))?': '+b:'')}
+$('si').onchange=()=>{if($('si').checked){localStorage.usual=writer()+','+checker();localStorage.writer=BEST;localStorage.checker='self'}
+ else{const [w,k]=(localStorage.usual||'').split(',');localStorage.writer=writers.includes(w)&&w!=BEST?w:writers.find(x=>x!=BEST);localStorage.checker=k||'self'}
+ sumPick();sumCost()};
+function sumUi(on){$('sp').hidden=!on;$('swg').hidden=!writers.length;$('dlr').hidden=!!writers.length;if(!writers.length)$('sil').hidden=true;$('si').disabled=$('ps').disabled=$('pm').disabled=on;$('se').hidden=on;if(writers.length)sumCost();$('pt').readOnly=on}
+// модели для саммари: что есть, чего нет, скачать одной кнопкой. Сервер помнит ход загрузки, поэтому страницу можно закрыть
+const gb=b=>(Math.floor(b/1e8)/10).toLocaleString(ui,{minimumFractionDigits:1,maximumFractionDigits:1}),NEED='gemma-4-e2b';let dl=null,dlT=0,dlOn=false;
+function dlCard(name,big){const e=el('div',big?'dl':'dl dlr_'),h=el('div','dlh'),t=el('p','note'),p=el('progress','',{max:1}),b=el('button',big?'pri':''),x=el('button','quiet',{textContent:T('s_stop')}),go=el('div','row');
+ const s=el('span','');b.append(ic('save'),s);t.setAttribute('role','status');p.setAttribute('aria-label',T('dl_p',MODEL[name]));
+ if(!big){h.append(el('b','',{textContent:MODEL[name]}),el('span','note',{textContent:T('ms_'+name)}));e.append(h)}go.append(b,x);e.append(t,p,go);
+ b.onclick=()=>dlAsk(name,'POST');x.onclick=()=>dlAsk(name,'DELETE');
+ e.show=()=>{const m=dl.models[name],on=!!m.stage&&m.stage!='error',k=m.size-m.got,part=T('dl_of',gb(m.got),gb(m.size)); // текст меняем, только если он другой: иначе чтец экрана повторял бы его каждую секунду
+  const say=!dl.engine?T('dl_eng'):m.have?T('dl_have'):m.stage=='wait'?T('dl_wait'):m.stage=='check'?T('dl_check'):on?(m.retry?T('dl_retry')+' · '+part:part+(m.speed?' · '+T('dl_sp',(m.speed/1e6).toLocaleString(ui,{maximumFractionDigits:1}))+left(k/m.speed):'')):m.error&&m.stage=='error'?T(m.error):m.broken?T('dl_broken'):m.got?(big?MODEL[name]+'. ':'')+T('dl_part',part):T(big?'dl_need':'dl_no',MODEL[name],gb(m.size));
+  if(t.textContent!=say)t.textContent=say;t.className=m.stage=='error'||!dl.engine||m.broken&&!on?'err':m.have?'note ok':'note';
+  p.hidden=!on;if(m.stage=='load')p.value=m.got/m.size;else p.removeAttribute('value');const was=document.activeElement;
+  b.hidden=on||m.have||!dl.engine;x.hidden=!on;if(was==b&&b.hidden&&!x.hidden)x.focus();if(was==x&&x.hidden&&!b.hidden)b.focus();
+  s.textContent=m.got?T('dl_more'):m.stage=='error'?T('dl_again'):T('dl_get',gb(m.size))};return e}
+const dlCards=[];
+function dlDraw(){if(!dl)return;if(!dlCards.length){dlCards.push(dlCard(NEED,true),...Object.keys(dl.models).map(k=>dlCard(k)));$('dlr').append(dlCards[0]);$('dls').append(...dlCards.slice(1))}dlCards.forEach(c=>c.show())}
+async function dlAsk(name,method){try{dl=await api('/api/fetch'+(name?'/'+name:''),method?{method}:{});dlDraw();dlNext()}catch(e){if(name){const x=e instanceof TypeError?T('off'):e.message;dlCards.forEach(c=>{const n=c.querySelector('p');n.className='err';n.textContent=x})}else if(dlOn)dlT=setTimeout(dlAsk,3000)}}
+async function dlNext(){clearTimeout(dlT);const on=Object.values(dl.models).some(m=>m.stage&&m.stage!='error'),fresh=Object.keys(dl.models).some(k=>dl.models[k].have&&!writers.includes(k))&&dl.engine;dlOn=on;
+ if(fresh){const f=$('dlr').contains(document.activeElement);await loadModels();asked=false;versions();if(job)sumUi(!$('sp').hidden&&!$('sx').hidden);if(f)$('ps').focus()}
+ if(on)dlT=setTimeout(dlAsk,1000)}
+models.then(()=>dlAsk());
+async function sumWatch(id,fresh){sid=id;await models;if(sid!=id)return;sumUi(false);
+ for(let was=fresh;sid==id&&job?.id==id;was=true){let s;try{s=await api(`/api/archive/${id}/summary`)}catch(e){if(was){$('ss').textContent=T('off');$('sp').hidden=false}return}
+  if(sid!=id||job?.id!=id)return;const on=['queued','load','work'].includes(s.stage);
+  if(!on){sumUi(false);if(!was)return;if(s.stage=='done'){if(job.duration>120&&RATE[pair[0]])localStorage.slow=Math.min(30,Math.max(.3,s.took/(cost(...pair,job.duration)/(+localStorage.slow||1))));sumCost();const j=await api('/api/jobs/'+id);if(sid==id&&job?.id==id){job.protocol=j.protocol;job.prev=j.prev;prot(j.protocol);sumCost()}}
+   else if(s.stage=='error'){$('sp').hidden=false;$('sb').hidden=$('sx').hidden=true;$('ss').className='err';$('ss').textContent=T(s.error)}return}
+  sumUi(true);$('sb').hidden=$('sx').hidden=false;$('ss').className='note';$('ss').textContent=s.stage=='work'?T(s.p<.55?'s_read':'s_check',Math.round(s.p*100))+left(s.left):T('s_'+s.stage);
+  if(s.stage=='work')$('sb').value=s.p;else $('sb').removeAttribute('value');await new Promise(r=>setTimeout(r,700))}}
+$('ps').onclick=async()=>{const id_=job.id;if($('pt').value.trim()&&!await sure(T('p_q'),'yes_rep')||job?.id!=id_)return;await flush();const k=checker(),rl=langs(job)[0].split('-')[0],l=UI.includes(rl)?rl:ui;pair=[writer(),k]; // подписи на языке записи, если он есть в программе
+ const t=Object.fromEntries(['gist','decided','tasks','open','dropped','none','unsure'].map(x=>[x,TL(l,'s_'+x)]));
+ try{await api(`/api/archive/${job.id}/summary`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writer:writer(),checker:k=='self'?'':k,t:{...t,lang:enName(langs(job)[0]),person:TX.speaker[UI.indexOf(l)],head:phead(l),foot:TL(l,'s_foot',MODEL[writer()],MODEL[k=='self'?writer():k])}})});sumWatch(job.id,true)}
+ catch(e){$('sp').hidden=false;$('sb').hidden=$('sx').hidden=true;$('ss').className='err';$('ss').textContent=e instanceof TypeError?T('off'):e.message}};
+$('sx').onclick=()=>api(`/api/archive/${sid}/summary`,{method:'DELETE'}).catch(()=>{});
+$('pc').onclick=async()=>{await navigator.clipboard.writeText($('pt').value);flash($('pc'),'p_copy')};
 $('pp').onclick=()=>{const v=$('pt').value,c=$('pt').selectionStart,l=v.slice(v.lastIndexOf('\n',c-1)+1).split('\n')[0].match(/\[([\d:]+)\]/);if(l)seek(l[1].split(':').reduce((a,x)=>a*60+ +x,0))};
 function search(){hits.flat().forEach(s=>s.classList.remove('hit','on'));hits=[];hi=-1;const q=norm($('q').value.trim());if(q){let n=0;
  for(const t of view){const pos=[];let x='';t.words.forEach((w,i)=>{if(i&&!w[3])x+=' ';pos.push([x.length,x.length+w[2].length,spans[n++][2]]);x+=w[2]});x=norm(x);
@@ -288,8 +403,6 @@ function go(d){if(!hits.length)return;hits[hi]?.forEach(s=>s.classList.remove('o
  hits[hi][0].scrollIntoView({block:'center'});$('au').currentTime=spans.find(x=>x[2]==hits[hi][0])[0];$('cnt').textContent=T('of',hi+1,hits.length)}
 $('q').oninput=search;$('q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go(e.shiftKey?-1:1)}};$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 // словарь: хранится в этом браузере строками, важные слова по одному в строке, замены как «было = стало»
-const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS(s.namespaceURI,'use');u.setAttribute('href','#i-'+n);s.append(u);return s};
-const el=(t,c,p={})=>Object.assign(document.createElement(t),{className:c},p);
 const cutTerms=s=>s.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
 const cutRules=s=>s.split('\n').filter(l=>l.split('=')[0].trim()&&l.includes('=')).map(l=>{const i=l.indexOf('=');return [l.slice(0,i).trim(),l.slice(i+1).trim()]});
 let terms=cutTerms(localStorage.terms||''),rules=cutRules(localStorage.rules||'');
@@ -321,8 +434,13 @@ $('rbg').onclick=()=>{const ls=$('rb').value.split('\n').filter(l=>l.trim()),a=c
  for(const r of a){const o=rules.find(x=>norm(x[0])==norm(r[0]));o?o[1]=r[1]:rules.push(r)}rules=live();if(!rules.length)rules.push(['','']);drawRules();applyNow();
  $('rb').value=bad.join('\n');$('rbs').textContent=T('added',a.length)+(bad.length?T('rb_bad'):'')};
 if(!rules.length)rules.push(['','']);drawTerms();drawRules();keep();applied=localStorage.rules;
-$('set').firstElementChild.onclick=()=>{if(view_()=='new')localStorage.set=$('set').open?'0':'1'};
-for(const b of $('ui').children){b.setAttribute('aria-pressed',b.value==ui);b.onclick=()=>{if(b.value!=ui){localStorage.ui=b.value;location.reload()}}}
+$('set').firstElementChild.onclick=()=>{if($('res').dataset.s)localStorage.set=$('set').open?'0':'1'};
+for(const b of $('ui').children){b.setAttribute('aria-pressed',b.value==ui);b.onclick=async()=>{if(b.value==ui)return;for(const x of $('ui').children)x.setAttribute('aria-pressed',x==b);localStorage.ui=b.value;await flush();if(moving())await document.querySelector('main').animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards',easing:'ease-in'}).finished;location.reload()}}
+// тема: пока её не выбрали, она как в системе
+const sysDark=matchMedia('(prefers-color-scheme:dark)'),dark=()=>(localStorage.theme||(sysDark.matches?'dark':'light'))=='dark';
+function themed(){document.documentElement.style.colorScheme=localStorage.theme||'';const k=dark()?'to_light':'to_dark',b=$('theme');b.replaceChildren(ic(dark()?'sun':'moon'));b.title=T(k);b.setAttribute('aria-label',T(k))}
+$('theme').onclick=()=>{localStorage.theme=dark()?'light':'dark';document.startViewTransition?document.startViewTransition(themed):themed()};
+sysDark.onchange=themed;themed();
 $('mat').checked=localStorage.mat=='1';$('mat').onchange=()=>{localStorage.mat=$('mat').checked?'1':'';if(job)draw()};
 function seek(s){$('au').currentTime=s;$('au').play().catch(()=>{})}
 let cur;$('au').ontimeupdate=()=>{const t=$('au').currentTime,n=spans.find(x=>t>=x[0]&&t<x[1]+.05)?.[2];if(n!=cur){cur?.classList.remove('now');n?.classList.add('now');cur=n}};
@@ -334,27 +452,29 @@ function srt(){const f=s=>new Date(Math.round(s*1000)).toISOString().slice(11,23
   g?(g.x+=(jn?'':' ')+x,g.e=e):g={s,e,x,k:t.speaker}}if(g)c.push(g)}
  return c.map((g,i)=>`${i+1}\n${f(g.s)} --> ${f(Math.max(g.e,g.s+.3))}\n${job.speakers>1?nm(g.k)+': ':''}${g.x}\n`).join('\n')}
 function save(x,ext,name=job.title){const a=document.createElement('a');a.href=URL.createObjectURL(x instanceof Blob?x:new Blob(['\ufeff'+x],{type:'text/plain'}));a.download=(x instanceof Blob?name.replace(/\.[^.]+$/,''):name.replace(/[\\/:*?"<>|]/g,' ').trim()||'Transcript')+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-$('copy').onclick=async()=>{await navigator.clipboard.writeText(text());$('copy').textContent=T('copied');setTimeout(()=>$('copy').textContent=T('copy'),1500)};
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(text());flash($('copy'),'copy')};
 $('txt').onclick=()=>save(text(),'.txt');$('srt').onclick=()=>save(srt(),'.srt');
 $('file').onchange=e=>{send(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
 addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');send(e.dataTransfer.files[0])});
-$('quit').onclick=async()=>{if(!confirm(T('quit_q')))return;await fetch('/api/quit',{method:'POST'}).catch(()=>{});document.querySelector('main').textContent=T('quit_ok')};
+anInit();uiInit();appear(document.querySelector('main'),0);
+$('quit').onclick=async()=>{if(!await sure(T('quit_q'),'yes_quit'))return;await fetch('/api/quit',{method:'POST'}).catch(()=>{});document.querySelector('main').replaceChildren(el('p','block pg',{textContent:T('quit_ok')}))};
 // справка: app/help.*.md; разметка: #, ##, списки, таблицы, **жирный**, `код`, [ссылка](https://...)
 function md(s){const i=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\((https:\/\/[^)"\s]+)\)/g,'<a href="$2" target="_blank" rel="noreferrer">$1</a>');
  return s.trim().split(/\r?\n\s*\n/).map(b=>b.startsWith('### ')?`<h4>${i(b.slice(4))}</h4>`:b.startsWith('## ')?`<h3>${i(b.slice(3))}</h3>`:b.startsWith('# ')?`<h2>${i(b.slice(2))}</h2>`:b.startsWith('|')?`<div class="tb"><table>${b.split(/\r?\n/).filter(l=>!/^\|[-| ]+$/.test(l)).map((l,k)=>`<tr>${l.slice(1,-1).split('|').map(c=>k?`<td>${i(c.trim())}</td>`:`<th>${i(c.trim())}</th>`).join('')}</tr>`).join('')}</table></div>`:b.startsWith('- ')?`<ul>${b.split(/\r?\n/).map(l=>`<li>${i(l.slice(2))}</li>`).join('')}</ul>`:`<p>${i(b)}</p>`).join('')}
-let hcat=0;$('help').onclick=async()=>{try{const r=await fetch('/api/help?ui='+ui);if(!r.ok)throw 0;$('hb').innerHTML=md(await r.text());
+// find - слово из заголовка, на котором открыть справку
+let hcat=0;$('help').onclick=()=>showHelp();async function showHelp(find){let to;try{const r=await fetch('/api/help?ui='+ui);if(!r.ok)throw 0;$('hb').innerHTML=md(await r.text());
   // каждая категория (##) на своей вкладке слева
   const n=el('nav',''),w=el('div','hw'),secs=[];n.setAttribute('aria-label',T('sections'));
   $('hb').querySelectorAll('h3').forEach((h,k)=>{const c=el('section','');let x=h;while(x&&(x==h||x.tagName!='H3')){const y=x.nextSibling;c.append(x);x=y}secs.push(c);
     n.append(el('button','',{type:'button',textContent:h.textContent,onclick:()=>open(k)}))});
   const open=k=>{hcat=k;secs.forEach((c,q)=>c.hidden=q!=k);[...n.children].forEach((b,q)=>q==k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));$('hd').scrollTop=0};
-  w.append(n,el('div',''));w.lastChild.append(...secs);$('hb').append(w);open(hcat)}
- catch{$('hb').textContent=T('off')}$('hd').showModal();$('hd').scrollTop=0};
+  w.append(n,el('div',''));w.lastChild.append(...secs);$('hb').append(w);to=find&&[...$('hb').querySelectorAll('h4')].find(h=>h.textContent.includes(find));open(to?secs.findIndex(c=>c.contains(to)):hcat)}
+ catch{$('hb').textContent=T('off')}$('hd').showModal();$('hd').scrollTop=0;to?.scrollIntoView()}
 $('hd').onclick=e=>{if(e.target==$('hd'))$('hd').close()};
 // действия на странице и прослушивание откладывают автовыключение
 let pinged=Date.now();const ping=()=>{if(Date.now()-pinged>60000){pinged=Date.now();fetch('/api/ping',{method:'POST'}).catch(()=>{})}};
 for(const e of ['pointerdown','keydown','wheel'])addEventListener(e,ping,{passive:true});$('au').addEventListener('timeupdate',ping);
 api('/api/privacy?ui='+ui).then(a=>{if(a.risk){$('risk').textContent=T('risk_'+a.risk);$('risk').hidden=false}}).catch(()=>{});
-route();if(sessionStorage.job){lock(true);watch(sessionStorage.job).catch(e=>{delete sessionStorage.job;fail(e.message)})}
+route();
 </script></body></html>

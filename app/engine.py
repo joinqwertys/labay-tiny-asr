@@ -1,6 +1,7 @@
 """TinyASR через ctypes + декодирование любых форматов (PyAV) + разделение по голосам (sherpa-onnx)."""
 import ctypes as C, difflib, json, os, pathlib, tempfile, threading, wave
 import av, numpy as np, sherpa_onnx
+import aec, parakeet, separate
 
 R = pathlib.Path(__file__).resolve().parent.parent
 MODELS, DIAR = R / 'models', R / 'diar'
@@ -8,6 +9,8 @@ LANGS = {k: v for k, v in json.loads((R / 'app/langs.json').read_text()).items()
 SR = 16000
 VOX = DIAR / 'voxlock'
 HAS_VOX = all((VOX / x).is_file() for x in ('enroll.onnx', 'chunk_int8.onnx'))  # необязательная модель
+# модели голосов на выбор; пороги ниже подходят всем трём, проверено
+EMBS = [x for x in ('eres2net', 'campplus', 'resnet34') if (DIAR / (x + '.onnx')).is_file()]
 _n = os.cpu_count() or 4
 CPUS = max(min(_n, 4), _n // 2)  # по потоку на ядро: на всех логических потоках голоса, текст и сжатие звука мешают друг другу
 FILE_ONLY = {'protocol_whitelist': 'file'}  # файл-плейлист не заставит декодер пойти в сеть
@@ -28,6 +31,7 @@ for name, res, args in [
     ('tinylid_load', P, [S, Z]),
     ('tinylid_set_vad', C.c_int32, [P, S, Z]),
     ('tinylid_set_threads', None, [P, C.c_uint32]),
+    ('tinylid_speech', C.c_int64, [P, FP, Z, FP]),
     ('tinylid_detect', C.c_int32, [P, FP, Z, S, S, Z, FP]),
 ]:
     f = getattr(L, name); f.restype = res; f.argtypes = args
@@ -66,6 +70,31 @@ def decode(path):
         raise UserError('bad_file')
     if not out: raise UserError('no_sound')
     return np.ascontiguousarray(np.concatenate(out), dtype=np.float32)
+
+
+def probe(path):
+    """Есть ли в файле звук и сколько он длится, без расшифровки. Длина может быть неизвестна."""
+    try:
+        with av.open(str(path), options=FILE_ONLY) as c:
+            if not c.streams.audio: raise UserError('no_audio_track')
+            a = c.streams.audio[0]
+            return float(a.duration * a.time_base) if a.duration else c.duration / 1e6 if c.duration else None
+    except av.FFmpegError: raise UserError('bad_file')
+
+
+def peaks(path, n=160):
+    """Громкость записи в n точках, 0..1, для волны в плеере. Читает поток по кадрам, поэтому память не зависит от длины."""
+    try:
+        with av.open(str(path), options=FILE_ONLY) as c:
+            if not c.streams.audio: return []
+            v = []
+            for fr in c.decode(c.streams.audio[0]):
+                x = fr.to_ndarray(); k = 1 if x.dtype.kind == 'f' else np.iinfo(x.dtype).max
+                v.append(float(np.sqrt(np.mean((x[..., ::4].astype(np.float32) / k) ** 2))))
+    except av.FFmpegError: return []
+    if not v: return []
+    v = np.array([a.max() for a in np.array_split(np.array(v), min(n, len(v)))])
+    return [round(float(x), 2) for x in (v / max(float(v.max()), 1e-4)) ** .7]
 
 
 def finalize(path):
@@ -109,11 +138,13 @@ def _level(x):
 
 def align(mic, sys_wav, offset):
     """Микрофон и звук компьютера на общей шкале времени: две дорожки одной длины и громкости.
-    offset - на сколько секунд звук компьютера начался позже микрофона."""
+    offset - на сколько секунд звук компьютера начался позже микрофона.
+    Если собеседники звучали из колонок, их голос из микрофона вычитается."""
     b = np.frombuffer(pathlib.Path(sys_wav).read_bytes()[44:], dtype='<i2').astype(np.float32) / 32768
     k = int(offset * SR)
     b = np.concatenate([np.zeros(k, np.float32), b]) if k > 0 else b[-k:]
     n = max(len(mic), len(b))
+    if len(mic): mic = aec.cancel(mic, b, max(1, CPUS // 2))[0]
     return [np.ascontiguousarray(np.pad(_level(x), (0, n - len(x))).clip(-1, 1), dtype=np.float32) for x in (mic, b)]
 
 
@@ -145,9 +176,15 @@ def detect_lang(pcm):
     raise UserError('no_speech')
 
 
-def _two_langs(pcm, langs, progress, terms):
+def _has_speech(x):
+    _load_lid()
+    x = np.ascontiguousarray(x, dtype=np.float32); out = np.empty_like(x)
+    return L.tinylid_speech(_lid, x.ctypes.data_as(FP), len(x), out.ctypes.data_as(FP)) > 0
+
+
+def _two_langs(pcm, langs, progress, terms, asr):
     """Распознаёт запись на обоих языках и для каждой фразы берёт текст того языка, который в ней слышен."""
-    tr = [transcribe(pcm, l, lambda x, k=k: progress((k + x) / 2), terms) for k, l in enumerate(langs)]
+    tr = [transcribe(pcm, l, lambda x, k=k: progress((k + x) / 2), terms, asr) for k, l in enumerate(langs)]
     # фразы [начало, конец]: режем по паузам и концам предложений, длинные ещё и по коротким паузам
     ph, stop = [], 0
     for w in sorted((w for t in tr for w in t if w['text'].strip()), key=lambda w: w['start']):
@@ -173,8 +210,17 @@ def _two_langs(pcm, langs, progress, terms):
     return out
 
 
-def transcribe(pcm, lang, progress=lambda x: None, terms=''):
-    if ',' in lang: return _two_langs(pcm, lang.split(','), progress, terms)
+def asr_used(lang, asr):
+    """Какие модели на самом деле распознают эти языки: Parakeet знает не все."""
+    if asr != 'parakeet': return ['tiny']
+    if parakeet.knows(lang): return ['parakeet']
+    return sorted({'parakeet' if parakeet.knows(l) else 'tiny' for l in lang.split(',')})
+
+
+def transcribe(pcm, lang, progress=lambda x: None, terms='', asr='tiny'):
+    """asr='parakeet' - Parakeet; язык, которого она не знает, всё равно распознаёт TinyASR."""
+    if asr == 'parakeet' and parakeet.knows(lang): return parakeet.transcribe(pcm, CPUS, _has_speech, progress, terms)
+    if ',' in lang: return _two_langs(pcm, lang.split(','), progress, terms, asr)
     err = C.create_string_buffer(512)
     f = L.tinyasr_file_new(_asr(LANGS[lang]), lang.encode(), 0, err, 512)
     if not f: raise RuntimeError(err.value.decode())
@@ -220,11 +266,11 @@ for name, res, args in [
     f = getattr(D, name); f.restype = res; f.argtypes = args
 
 
-def diarize(pcm, speakers=0, progress=lambda x: None, emb='eres2net.onnx', threshold=0.6):
+def diarize(pcm, speakers=0, progress=lambda x: None, emb='eres2net', threshold=0.6):
     """[(начало, конец, номер голоса)]; speakers=0 - определить число голосов самому."""
     cfg = _Diar(
         _Seg(_Pyannote(str(DIAR / 'seg/sherpa-onnx-pyannote-segmentation-3-0/model.onnx').encode(), 0), CPUS, 0, b'cpu'),
-        _Emb(str(DIAR / emb).encode(), CPUS, 0, b'cpu'), _Clust(speakers or -1, threshold, 0), 0.3, 0.5)
+        _Emb(str(DIAR / (emb + '.onnx')).encode(), CPUS, 0, b'cpu'), _Clust(speakers or -1, threshold, 0), 0.3, 0.5)
     def cb(done, total, _): progress(done / max(total, 1)); return 0
     cb = _CB(cb)
     x = np.ascontiguousarray(pcm, np.float32)
@@ -251,7 +297,7 @@ def _tidy(pcm, segs, fixed, emb):
     small = sorted((k for k in total if total[k] < (3 if fixed else 60)), key=total.get)
     big = max(total, key=total.get, default=None)
     if not small or len(total) < 2: return segs
-    ex = sherpa_onnx.SpeakerEmbeddingExtractor(sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=str(DIAR / emb), num_threads=CPUS))
+    ex = sherpa_onnx.SpeakerEmbeddingExtractor(sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=str(DIAR / (emb + '.onnx')), num_threads=CPUS))
     def voice(k):
         own = sorted((s for s in segs if s[2] == k), key=lambda s: s[0] - s[1])
         x = np.concatenate([pcm[int(a * SR):int(b * SR)] for a, b, _ in own])[:30 * SR]
@@ -338,12 +384,12 @@ def _voices(words, segs):
     return sp
 
 
-def call_voices(words, pcm, speakers=0, progress=lambda x: None):
+def call_voices(words, pcm, speakers=0, progress=lambda x: None, emb='eres2net'):
     """Отрезки голосов для [микрофон, компьютер]. Дорожки уже разделяют стороны, голоса ищем внутри каждой."""
     has = [any(w['text'].strip() for w in x) for x in words]
-    if not all(has): return [diarize(p, speakers, progress) if h else [] for h, p in zip(has, pcm)]
+    if not all(has): return [diarize(p, speakers, progress, emb) if h else [] for h, p in zip(has, pcm)]
     if speakers == 2: return [[], []]  # по одному с каждой стороны
-    mic = diarize(pcm[0], 0, lambda x: progress(x / 2))
+    mic = diarize(pcm[0], 0, lambda x: progress(x / 2), emb)
     # обрывки эха и шума не считаем отдельным человеком: голос, у которого на микрофоне меньше 3 секунд слов, убираем
     real, said = [w for w in words[0] if w['text'].strip()], {}
     for w, k in zip(real, _voices(words[0], mic)): said[k] = said.get(k, 0) + min(0.6, w['end'] - w['start'])  # конец слова бывает растянут до следующего
@@ -351,9 +397,9 @@ def call_voices(words, pcm, speakers=0, progress=lambda x: None):
     mic = [s for s in mic if s[2] == top or said.get(s[2], 0) >= 3]
     n = len({s[2] for s in mic} & set(said))
     if speakers and n >= speakers:
-        mic = diarize(pcm[0], speakers - 1, lambda x: progress(x / 2)) if speakers > 2 else []; n = speakers - 1
+        mic = diarize(pcm[0], speakers - 1, lambda x: progress(x / 2), emb) if speakers > 2 else []; n = speakers - 1
     left = speakers and speakers - n
-    return [mic, [] if left == 1 else diarize(pcm[1], left, lambda x: progress(.5 + x / 2))]
+    return [mic, [] if left == 1 else diarize(pcm[1], left, lambda x: progress(.5 + x / 2), emb)]
 
 
 def _overlaps(segs):
@@ -404,26 +450,80 @@ def _isolator(pcm, segs, voice):
     return lambda x: np.array(d.run(x, SR).samples, dtype=np.float32)
 
 
-def untangle(pcm, words, segs, lang, terms='', progress=lambda x: None):
-    """Места, где говорят одновременно, распознаёт заново: отдельно для каждого голоса, через VoxLock.
+def _spots(segs, gap=2):
+    """Наложения, близкие по времени, разбираем одним куском: целые фразы распознаются лучше обрывков."""
+    out = []
+    for a, b, who in sorted(_overlaps(segs), key=lambda s: s[0]):
+        if out and a - out[-1][1] < gap and len(out[-1][2] | who) < 3: out[-1][1] = max(b, out[-1][1]); out[-1][2] |= who
+        else: out.append([a, b, set(who)])
+    return out
+
+
+def _owner(pcm, segs, emb):
+    """Функция: две дорожки -> какая какому из двух голосов принадлежит, по сходству с местами, где человек говорит один."""
+    ex = sherpa_onnx.SpeakerEmbeddingExtractor(sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=str(DIAR / (emb + '.onnx')), num_threads=CPUS))
+    def vec(x):
+        s = ex.create_stream(); s.accept_waveform(SR, np.ascontiguousarray(x, dtype=np.float32)); s.input_finished()
+        v = np.array(ex.compute(s)) if ex.is_ready(s) else np.zeros(ex.dim)
+        return v / (np.linalg.norm(v) or 1)
+    known = {}
+    def voice(k):
+        if k not in known:
+            own = [(a, b) for a, b, m in segs if m == k]
+            mask = np.zeros(len(pcm), bool)
+            for a, b in own: mask[int(a * SR):int(b * SR)] = True
+            for a, b, m in segs:
+                if m != k: mask[int(a * SR):int(b * SR)] = False
+            x = pcm[mask] if mask.sum() > SR else np.concatenate([pcm[int(a * SR):int(b * SR)] for a, b in own])
+            known[k] = vec(x[:30 * SR])
+        return known[k]
+    def match(y, who):
+        p, q = who; u, v = vec(y[0]), vec(y[1])
+        same, swap = u @ voice(p) + v @ voice(q), v @ voice(p) + u @ voice(q)
+        return {p: y[0], q: y[1]} if same >= swap else {p: y[1], q: y[0]}
+    return match
+
+
+SEPS = separate.ALL + (['voxlock'] if HAS_VOX else [])  # чем разделять голоса, которые накладываются
+
+
+def untangle(pcm, words, segs, lang, terms='', progress=lambda x: None, asr='tiny', sep='tiger', emb='eres2net'):
+    """Места, где говорят одновременно, распознаёт заново: отдельно для каждого голоса.
     Возвращает [(слова, отрезки)]. Где лучше не стало, остаётся обычный текст."""
-    spots, iso, extra = _overlaps(segs), {}, []
-    for n, (a, b, who) in enumerate(spots):
-        progress(n / len(spots))
-        for k in who:
-            if k not in iso: iso[k] = _isolator(pcm, segs, k)
-        if not all(iso[k] for k in who): continue
-        inside = lambda w, o=0: a <= o + (w['start'] + w['end']) / 2 < b
-        o = max(0, a - 3); x = pcm[int(o * SR):int((b + 1) * SR)]
-        new = {}
-        for k in who:
-            ws = [w for w in transcribe(iso[k](x), lang, terms=terms) if w['text'].strip() and inside(w, o)]
-            new[k] = [{**w, 'start': w['start'] + o, 'end': w['end'] + o} for w in ws]
-        old = [w for w in words if w['text'].strip() and inside(w)]
-        t = [[_norm(w) for w in ws] for ws in new.values()]
-        # модель иногда отдаёт обоим один и тот же голос или теряет слова: тогда не трогаем
-        if not all(t) or sum(map(len, t)) <= len(old): continue
-        if any(difflib.SequenceMatcher(None, p, q, False).ratio() > 0.4 for i, p in enumerate(t) for q in t[i + 1:]): continue
-        words = [w for w in words if not w['text'].strip() or not inside(w)]
-        extra += [(ws, [(a, b, k)]) for k, ws in new.items()]
+    vox = sep == 'voxlock'
+    spots, iso, extra = _overlaps(segs) if vox else _spots(segs), {}, []
+    if not spots: return [(words, segs)]
+    model = None if vox else separate.Separator(sep, CPUS)
+    try:
+        match = None if vox else _owner(pcm, segs, emb)
+        for n, (a, b, who) in enumerate(spots):
+            progress(n / len(spots))
+            o, e = max(0, a - 3), b + 1
+            if not vox:  # запас по краям такой, чтобы кусок занял целое число окон: они все одинаково долгие
+                n4 = max(0, int(np.ceil((b - a + 2 - 4) / 3))) * 3 + 4
+                o = max(0, a - (n4 - b + a) * .7); e = o + n4
+            x = pcm[int(o * SR):int(e * SR)]
+            if vox:
+                for k in who:
+                    if k not in iso: iso[k] = _isolator(pcm, segs, k)
+                if not all(iso[k] for k in who): continue
+                parts = {k: iso[k](x) for k in who}
+            else:
+                if len(who) != 2: continue  # модель делит только на два голоса
+                parts = match(model(x), sorted(who))
+            inside = lambda w, o=0: a <= o + (w['start'] + w['end']) / 2 < b
+            new = {}
+            for k, y in parts.items():
+                if not vox: y = np.ascontiguousarray(_level(y).clip(-1, 1), dtype=np.float32)
+                ws = [w for w in transcribe(y, lang, terms=terms, asr=asr) if w['text'].strip() and inside(w, o)]
+                new[k] = [{**w, 'start': w['start'] + o, 'end': w['end'] + o} for w in ws]
+            old = [w for w in words if w['text'].strip() and inside(w)]
+            t = [[_norm(w) for w in ws] for ws in new.values()]
+            # модель иногда отдаёт обоим один и тот же голос или теряет слова: тогда не трогаем
+            if not all(t) or sum(map(len, t)) < len(old) + vox: continue
+            if any(difflib.SequenceMatcher(None, p, q, False).ratio() > 0.4 for i, p in enumerate(t) for q in t[i + 1:]): continue
+            words = [w for w in words if not w['text'].strip() or not inside(w)]
+            extra += [(ws, [(a, b, k)]) for k, ws in new.items()]
+    finally:
+        if model: model.close()
     return [(words, segs)] + extra
